@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba 3</title>
+<title>Sonora · prueba 3b</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +41,7 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba 3</span></h1>
+<h1>Sonora <span class="mut">· prueba 3b</span></h1>
 <div class="mut">Probamos el desvanecido entre canciones con el celular bloqueado.</div>
 
 <div class="card">
@@ -103,6 +103,7 @@ function log(msg, cls) {
 }
 function paintLog() { const L = JSON.parse(localStorage.getItem(LOGK) || '[]'); $('#log').innerHTML = L.map(x => `<div class="${x.c}">${x.t} · ${esc(x.m)}</div>`).join('') || '<div class="mut">Vacío.</div>'; }
 $('#logClear').onclick = () => { localStorage.removeItem(LOGK); paintLog(); };
+document.addEventListener('visibilitychange', () => { if (ctx && wantPlay && ctx.state !== 'running') ctx.resume().catch(() => { }); });
 document.addEventListener('visibilitychange', () => log((document.visibilityState === 'visible' ? 'Volviste a la app' : 'Bloqueaste o saliste') + (ctx ? ' · mezclador: ' + ctx.state : '')));
 
 // ---- canciones (misma base de las pruebas anteriores) ----
@@ -136,16 +137,25 @@ function paintNow() {
 }
 
 // ---- mezclador (Web Audio): permite bajar y subir el volumen en iPhone ----
+let wantPlay = false;
 function mixer() {
   if (ctx || !fadeOn) return;
   try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // clave en iPhone: decirle a iOS que esto es música, para que no pause el mezclador al bloquear
+    if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; log('Sesión de audio: música (' + navigator.audioSession.type + ')', 'ok'); } catch (e) { log('Sesión de audio: no se pudo', 'bad'); } }
+    else log('Este iPhone no tiene "sesión de audio"', 'bad');
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
     A.forEach((a, k) => { const s = ctx.createMediaElementSource(a); G[k] = ctx.createGain(); s.connect(G[k]).connect(ctx.destination); });
-    ctx.onstatechange = () => log('Mezclador: ' + ctx.state, ctx.state === 'running' ? '' : 'bad');
+    ctx.onstatechange = () => {
+      log('Mezclador: ' + ctx.state, ctx.state === 'running' ? '' : 'bad');
+      if (ctx.state !== 'running' && wantPlay) setTimeout(() => { ctx.resume().then(() => { if (wantPlay && active().paused) active().play().catch(() => { }); log('Reanudó solo', 'ok'); }).catch(e => log('No pudo reanudar: ' + e.message, 'bad')); }, 150);
+    };
     log('Mezclador listo', 'ok');
   } catch (e) { ctx = null; log('No se pudo crear el mezclador: ' + e.message, 'bad'); }
 }
 function gainNow(k, v) { if (!G[k]) return; const t = ctx.currentTime; G[k].gain.cancelScheduledValues(t); G[k].gain.setValueAtTime(v, t); }
+const FADEIN = 1.5; // segundos: el volumen sube suave al empezar una canción
+function fadeIn(k) { if (!G[k]) return; const t = ctx.currentTime; G[k].gain.cancelScheduledValues(t); G[k].gain.setValueAtTime(0.0001, t); G[k].gain.linearRampToValueAtTime(1, t + FADEIN); }
 function wake() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { }); }
 
 // ---- reproducción con dos reproductores ----
@@ -155,13 +165,15 @@ const urls = [null, null];
 function stopAll() { clearTimeout(fadeTimer); fading = -1; A.forEach((a, k) => { a.pause(); a.removeAttribute('src'); a.load(); if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = null; }); }
 function setSrc(k, i) { if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = URL.createObjectURL(tracks[i].blob); A[k].src = urls[k]; A[k].load(); A[k].dataset.i = i; }
 function preload() { if (tracks.length > 1) setSrc(1 - act, (cur + 1) % tracks.length); }
-function endFade() { clearTimeout(fadeTimer); if (fading >= 0) { const f = fading; fading = -1; A[f].pause(); gainNow(f, 1); preload(); } }
+function endFade() { clearTimeout(fadeTimer); if (fading >= 0) { const f = fading; fading = -1; A[f].pause(); gainNow(f, 1); refreshNow(); preload(); } }
+// iOS a veces se queda con los datos del reproductor anterior: los volvemos a enviar
+function refreshNow() { if (cur < 0) return; meta(cur); posState(true); setTimeout(() => { meta(cur); posState(true); }, 600); }
 async function playAt(i) {
   if (!tracks.length) return;
-  mixer(); wake(); endFade();
+  mixer(); wake(); endFade(); wantPlay = true;
   i = (i + tracks.length) % tracks.length;
   A[1 - act].pause(); gainNow(act, 1); gainNow(1 - act, 1);
-  setSrc(act, i); cur = i;
+  setSrc(act, i); cur = i; fadeIn(act);
   try { await A[act].play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); }
   meta(i); paintNow(); log(`Suena ${i + 1}`, 'ok'); posState(true);
   preload();
@@ -172,11 +184,11 @@ function jump(auto) {
   endFade(); wake();
   const o = 1 - act, nxt = (cur + 1) % tracks.length;
   if (+A[o].dataset.i !== nxt || !A[o].src) setSrc(o, nxt);
-  A[o].currentTime = 0; gainNow(o, 1);
+  A[o].currentTime = 0; fadeIn(o);
   const old = act; act = o; cur = nxt;
   const p = A[o].play(); A[old].pause();
   meta(cur); paintNow(); log(`${auto ? 'Pasó SOLA' : 'Siguiente'} → ${cur + 1}`, auto ? 'ok' : '');
-  const done = () => { posState(true); setTimeout(() => { preload(); switching = false; }, 1500); };
+  const done = () => { refreshNow(); setTimeout(() => { preload(); switching = false; }, 1500); };
   if (p && p.then) p.then(done).catch(e => { switching = false; log('No pudo saltar: ' + e.message, 'bad'); }); else done();
 }
 // desvanecido: la actual baja mientras la siguiente sube
@@ -193,7 +205,7 @@ function crossfade() {
   fading = old; act = o; cur = nxt;
   const p = A[o].play();
   meta(cur); paintNow(); log(`Desvanece → ${cur + 1} (${Math.round(dur)} s)`, 'ok');
-  if (p && p.then) p.then(() => posState(true)).catch(e => { log('No pudo empezar la siguiente: ' + e.message, 'bad'); });
+  if (p && p.then) p.then(refreshNow).catch(e => { log('No pudo empezar la siguiente: ' + e.message, 'bad'); });
   fadeTimer = setTimeout(endFade, rem * 1000 + 300);
 }
 let lastPos = 0;
@@ -218,25 +230,36 @@ A.forEach((a, k) => {
   a.addEventListener('ended', () => { if (k === fading) { endFade(); return; } if (k !== act) return; log('Llegó al final sin cambiar antes', 'bad'); jump(true); });
   a.addEventListener('loadedmetadata', () => k === act && posState(true));
   a.addEventListener('play', () => { if (k === act) { const o = A[1 - k]; if (!o.paused && 1 - k !== fading) { o.pause(); log('Evité que sonaran dos a la vez'); } posState(true); paintNow(); } else if (k !== fading) a.pause(); });
-  a.addEventListener('pause', () => k === act && paintNow());
+  a.addEventListener('pause', () => {
+    if (k !== act) return; paintNow();
+    if (wantPlay && !a.ended && document.visibilityState !== 'visible') { log('iOS pausó la música; intento seguir', 'bad'); setTimeout(() => { wake(); a.play().then(() => log('Siguió sola', 'ok')).catch(e => log('No pudo seguir: ' + e.message, 'bad')); }, 300); }
+  });
   a.addEventListener('error', () => { if (a.getAttribute('src')) log('Error del audio (' + (a.error && a.error.code) + ')', 'bad'); });
 });
 
 // ---- controles ----
+function softPause() {
+  wantPlay = false; const k = act, a = A[k];
+  if (fading >= 0) endFade();
+  if (!G[k] || !ctx || ctx.state !== 'running') { a.pause(); return; }
+  const t = ctx.currentTime; G[k].gain.cancelScheduledValues(t); G[k].gain.setValueAtTime(G[k].gain.value, t); G[k].gain.linearRampToValueAtTime(0.0001, t + 0.25);
+  setTimeout(() => { if (!wantPlay) a.pause(); }, 280);
+}
 function toggle() {
   if (cur < 0) return playAt(0);
   const a = active(); wake();
-  if (a.paused) { a.play(); } else { a.pause(); if (fading >= 0) endFade(); }
+  if (a.paused) { wantPlay = true; fadeIn(act); a.play(); } else softPause();
 }
 $('#pp').onclick = toggle;
 $('#next').onclick = () => cur < 0 ? playAt(0) : jump(false);
 $('#prev').onclick = () => { if (active().currentTime > 3) { active().currentTime = 0; posState(true); } else playAt(cur - 1); };
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
-  ms.setActionHandler('play', () => { wake(); active().play(); });
-  ms.setActionHandler('pause', () => { active().pause(); if (fading >= 0) endFade(); });
+  ms.setActionHandler('play', () => { wantPlay = true; wake(); fadeIn(act); active().play(); });
+  ms.setActionHandler('pause', softPause);
   ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
   ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
+  for (const x of ['seekbackward', 'seekforward']) { try { ms.setActionHandler(x, null); } catch (e) { } }
   try { ms.setActionHandler('seekto', d => { active().currentTime = d.seekTime; posState(true); }); } catch (e) { }
 }
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
