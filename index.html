@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba 3b</title>
+<title>Sonora · prueba 3c</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -34,14 +34,14 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 .ok { color: var(--acc); } .bad { color: #ff7a7a; }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #15161c; border-top: 1px solid #2a2c36; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
 #bar .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#prog { height: 4px; background: #2c2f3b; border-radius: 2px; margin: 8px 0; } #prog i { display: block; height: 4px; width: 0; background: var(--acc); border-radius: 2px; }
+#seek { width: 100%; margin: 8px 0 0; accent-color: var(--acc); }
 .ctl { display: flex; justify-content: center; align-items: center; gap: 34px; }
 .ctl button { background: none; border: 0; color: var(--tx); font-size: 26px; }
 .ctl #pp { width: 54px; height: 54px; border-radius: 50%; background: var(--tx); color: var(--bg); font-size: 22px; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba 3b</span></h1>
+<h1>Sonora <span class="mut">· prueba 3c</span></h1>
 <div class="mut">Probamos el desvanecido entre canciones con el celular bloqueado.</div>
 
 <div class="card">
@@ -74,7 +74,8 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 
 <div id="bar">
   <div class="t" id="nowT">—</div><div class="mut" id="nowA">Elige una canción</div>
-  <div id="prog"><i></i></div>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Avance de la canción">
+  <div class="mut" style="display:flex;justify-content:space-between;font-size:11px"><span id="tc">0:00</span><span id="tr">-0:00</span></div>
   <div class="ctl"><button id="prev" aria-label="Anterior">⏮</button><button id="pp" aria-label="Reproducir o pausar">▶</button><button id="next" aria-label="Siguiente">⏭</button></div>
 </div>
 <audio id="a0" preload="auto" playsinline></audio>
@@ -167,7 +168,7 @@ function setSrc(k, i) { if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = URL
 function preload() { if (tracks.length > 1) setSrc(1 - act, (cur + 1) % tracks.length); }
 function endFade() { clearTimeout(fadeTimer); if (fading >= 0) { const f = fading; fading = -1; A[f].pause(); gainNow(f, 1); refreshNow(); preload(); } }
 // iOS a veces se queda con los datos del reproductor anterior: los volvemos a enviar
-function refreshNow() { if (cur < 0) return; meta(cur); posState(true); setTimeout(() => { meta(cur); posState(true); }, 600); }
+function refreshNow() { if (cur < 0) return; handlers(); meta(cur); posState(true); setTimeout(() => { meta(cur); posState(true); }, 600); }
 async function playAt(i) {
   if (!tracks.length) return;
   mixer(); wake(); endFade(); wantPlay = true;
@@ -214,12 +215,12 @@ function posState(force) {
   if (!force && Date.now() - lastPos < 1000) return; lastPos = Date.now();
   const a = active(), dur = a.duration;
   if (!isFinite(dur) || dur <= 0) return;
-  try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.max(0, Math.min(a.currentTime, dur)), playbackRate: 1 }); navigator.mediaSession.playbackState = a.paused ? 'paused' : 'playing'; } catch (e) { }
+  try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.max(0, Math.min(a.currentTime, dur)), playbackRate: 1 }); navigator.mediaSession.playbackState = (wantPlay && !a.paused) || (wantPlay && fading >= 0) ? 'playing' : (a.paused ? 'paused' : 'playing'); } catch (e) { }
 }
 A.forEach((a, k) => {
   a.addEventListener('timeupdate', () => {
     if (k !== act) return;
-    if (a.duration) $('#prog i').style.width = (a.currentTime / a.duration * 100) + '%';
+    if (a.duration && !seeking) { $('#seek').value = Math.round(a.currentTime / a.duration * 1000); $('#tc').textContent = fmt(a.currentTime); $('#tr').textContent = '-' + fmt(a.duration - a.currentTime); }
     const rem = a.duration - a.currentTime;
     if (a.duration && !a.paused && !switching && fading < 0) {
       if (fadeOn && ctx && rem <= fadeSec) crossfade();
@@ -253,15 +254,24 @@ function toggle() {
 $('#pp').onclick = toggle;
 $('#next').onclick = () => cur < 0 ? playAt(0) : jump(false);
 $('#prev').onclick = () => { if (active().currentTime > 3) { active().currentTime = 0; posState(true); } else playAt(cur - 1); };
-if ('mediaSession' in navigator) {
+function handlers() {
+  if (!('mediaSession' in navigator)) return;
   const ms = navigator.mediaSession;
   ms.setActionHandler('play', () => { wantPlay = true; wake(); fadeIn(act); active().play(); });
   ms.setActionHandler('pause', softPause);
   ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
   ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
-  for (const x of ['seekbackward', 'seekforward']) { try { ms.setActionHandler(x, null); } catch (e) { } }
   try { ms.setActionHandler('seekto', d => { active().currentTime = d.seekTime; posState(true); }); } catch (e) { }
 }
+handlers();
+let seeking = false;
+const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+$('#seek').addEventListener('input', () => { seeking = true; const a = active(); if (a.duration) $('#tc').textContent = fmt($('#seek').value / 1000 * a.duration); });
+$('#seek').addEventListener('change', () => {
+  const a = active(); seeking = false; if (!a.duration) return;
+  if (fading >= 0) endFade();
+  a.currentTime = $('#seek').value / 1000 * a.duration; posState(true);
+});
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = navigator.userAgent.match(/OS ([\d_]+)/);
 $('#env').textContent = `Abierta ${standalone ? 'como app' : 'en Safari'} · ${ios ? 'iOS ' + ios[1].replace(/_/g, '.') : ''}`;
