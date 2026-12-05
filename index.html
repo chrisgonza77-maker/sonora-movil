@@ -10,19 +10,23 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba</title>
+<title>Sonora · prueba 2</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--tx); font: 15px -apple-system, system-ui, sans-serif; padding: env(safe-area-inset-top) 16px calc(150px + env(safe-area-inset-bottom)); }
 h1 { font-size: 24px; margin: 18px 0 2px; } .mut { color: var(--tx2); font-size: 13px; }
 .card { background: var(--bg2); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
-.btn { display: block; width: 100%; background: var(--acc); color: #05251b; border: 0; border-radius: 22px; padding: 12px; font-size: 16px; font-weight: 600; margin-top: 10px; }
+.btn { display: block; width: 100%; background: var(--acc); color: #05251b; border: 0; border-radius: 22px; padding: 12px; font-size: 16px; font-weight: 600; margin-top: 10px; text-align: center; }
 .btn.g { background: #2c2f3b; color: var(--tx); font-weight: 500; }
+.modes { display: flex; gap: 8px; margin-top: 8px; }
+.mode { flex: 1; background: #2c2f3b; color: var(--tx); border: 2px solid transparent; border-radius: 12px; padding: 10px 8px; font-size: 14px; text-align: left; }
+.mode b { display: block; font-size: 15px; } .mode span { color: var(--tx2); font-size: 12px; }
+.mode.on { border-color: var(--acc); } .mode.on b { color: var(--acc); }
 ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 .trk { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #23252f; }
 .trk.on b { color: var(--acc); } .trk .n { width: 18px; color: var(--tx2); }
-.trk b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trk b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 #log div { font-size: 12.5px; padding: 3px 0; border-bottom: 1px solid #23252f; }
 .ok { color: var(--acc); } .bad { color: #ff7a7a; }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #15161c; border-top: 1px solid #2a2c36; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
@@ -34,24 +38,32 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba para iPhone</span></h1>
-<div class="mut">Esta página solo comprueba que la música siga sonando con el celular bloqueado.</div>
+<h1>Sonora <span class="mut">· prueba 2</span></h1>
+<div class="mut">Probamos dos trucos para que cambie de canción con el celular bloqueado.</div>
 
 <div class="card">
-  <b>Cómo probar</b>
+  <b>1. Elige el truco</b>
+  <div class="modes">
+    <button class="mode" data-m="A"><b>Truco A</b><span>Salta a la siguiente justo antes de que termine</span></button>
+    <button class="mode" data-m="B"><b>Truco B</b><span>Junta las canciones en una sola pista</span></button>
+  </div>
+  <div class="mut" id="mInfo" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <b>2. Cómo probar</b>
   <ol class="mut">
-    <li>Pulsa <b>Elegir canciones</b> y elige 2 o 3 canciones cortas desde Archivos.</li>
-    <li>Toca la primera para que empiece a sonar.</li>
-    <li><b>Bloquea el celular</b> y espera a que pase a la siguiente canción.</li>
-    <li>En la pantalla bloqueada revisa la carátula y los botones ⏮ ⏯ ⏭.</li>
-    <li>Desbloquea y mira el <b>Registro</b> de abajo.</li>
+    <li>Ten <b>2 o 3 canciones cortas</b> en la lista (las de la prueba anterior siguen guardadas).</li>
+    <li>Toca la primera, <b>bloquea el celular</b> y escucha si pasa sola a la siguiente.</li>
+    <li>Desbloquea y mándame captura del <b>Registro</b>.</li>
+    <li>Repite con el otro truco.</li>
   </ol>
-  <label class="btn" for="pick" style="text-align:center">Elegir canciones</label>
+  <label class="btn" for="pick">Agregar canciones</label>
   <input id="pick" type="file" accept="audio/*,.mp3,.m4a" multiple hidden>
   <button class="btn g" id="clear">Borrar canciones guardadas</button>
 </div>
 
-<div class="card"><b>Canciones</b> <span class="mut" id="cnt"></span><div id="list"><div class="mut" style="padding:8px 0">Todavía no elegiste canciones.</div></div></div>
+<div class="card"><b>Canciones</b> <span class="mut" id="cnt"></span><div id="list"></div></div>
 <div class="card"><b>Registro</b> <span class="mut">(se guarda aunque cierres la app)</span><div id="log"></div><button class="btn g" id="logClear">Limpiar registro</button></div>
 <div class="mut" id="env"></div>
 
@@ -60,72 +72,159 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
   <div id="prog"><i></i></div>
   <div class="ctl"><button id="prev" aria-label="Anterior">⏮</button><button id="pp" aria-label="Reproducir o pausar">▶</button><button id="next" aria-label="Siguiente">⏭</button></div>
 </div>
-<audio id="au" preload="auto" playsinline></audio>
+<audio id="a0" preload="auto" playsinline></audio>
+<audio id="a1" preload="auto" playsinline></audio>
 
 <script>
-const $ = s => document.querySelector(s), au = $('#au');
-let tracks = [], cur = -1;
+const $ = s => document.querySelector(s);
+const A = [$('#a0'), $('#a1')];
+let tracks = [], cur = -1, mode = localStorage.getItem('sonora-p2-mode') || 'A';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// ---- registro (localStorage) ----
+const vis = () => document.visibilityState === 'visible' ? 'visible' : 'BLOQUEADA';
+
+// ---- registro ----
 const LOGK = 'sonora-prueba-log';
 function log(msg, cls) {
   const L = JSON.parse(localStorage.getItem(LOGK) || '[]');
-  const d = new Date(), hh = d.toTimeString().slice(0, 8);
-  L.unshift({ t: hh, m: msg + ' · pantalla ' + (document.visibilityState === 'visible' ? 'visible' : 'bloqueada/oculta'), c: cls || '' });
-  localStorage.setItem(LOGK, JSON.stringify(L.slice(0, 60))); paintLog();
+  L.unshift({ t: new Date().toTimeString().slice(0, 8), m: `[${mode}] ${msg} · pantalla ${vis()}`, c: cls || '' });
+  localStorage.setItem(LOGK, JSON.stringify(L.slice(0, 80))); paintLog();
 }
 function paintLog() { const L = JSON.parse(localStorage.getItem(LOGK) || '[]'); $('#log').innerHTML = L.map(x => `<div class="${x.c}">${x.t} · ${esc(x.m)}</div>`).join('') || '<div class="mut">Vacío.</div>'; }
 $('#logClear').onclick = () => { localStorage.removeItem(LOGK); paintLog(); };
-document.addEventListener('visibilitychange', () => log(document.visibilityState === 'visible' ? 'Volviste a la app' : 'Saliste o bloqueaste'));
-// ---- canciones guardadas (IndexedDB: siguen ahí al volver a abrir) ----
+document.addEventListener('visibilitychange', () => log(document.visibilityState === 'visible' ? 'Volviste a la app' : 'Bloqueaste o saliste'));
+
+// ---- canciones (misma base de la prueba 1) ----
 const db = new Promise((res, rej) => { const r = indexedDB.open('sonora-prueba', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const store = async mode => (await db).transaction('t', mode).objectStore('t');
+const store = async m => (await db).transaction('t', m).objectStore('t');
 const all = async () => new Promise(async r => { const q = (await store('readonly')).getAll(); q.onsuccess = () => r(q.result.sort((a, b) => a.id - b.id)); });
 async function load() { tracks = await all(); paint(); }
 $('#pick').onchange = async e => {
   const files = [...e.target.files]; if (!files.length) return;
   const st = await store('readwrite'); let id = Date.now();
   for (const f of files) st.put({ id: id++, name: f.name.replace(/\.[^.]+$/, ''), blob: f });
-  st.transaction.oncomplete = () => { log(`Guardaste ${files.length} canción(es)`, 'ok'); load(); };
+  st.transaction.oncomplete = () => { log(`Agregaste ${files.length} canción(es)`, 'ok'); load(); };
   e.target.value = '';
 };
-$('#clear').onclick = async () => { (await store('readwrite')).clear(); au.pause(); au.removeAttribute('src'); cur = -1; tracks = []; paint(); paintNow(); log('Borraste las canciones guardadas'); };
-function split(name) { const m = name.split(' - '); return m.length > 1 ? { a: m[0].trim(), t: m.slice(1).join(' - ').trim() } : { a: '', t: name }; }
+$('#clear').onclick = async () => { (await store('readwrite')).clear(); stopAll(); tracks = []; cur = -1; paint(); paintNow(); log('Borraste las canciones'); };
+const split = n => { const m = n.split(' - '); return m.length > 1 ? { a: m[0].trim(), t: m.slice(1).join(' - ').trim() } : { a: '', t: n }; };
 function paint() {
   $('#cnt').textContent = tracks.length ? `· ${tracks.length}` : '';
-  $('#list').innerHTML = tracks.map((x, i) => { const s = split(x.name); return `<div class="trk${i === cur ? ' on' : ''}" data-i="${i}"><span class="n">${i + 1}</span><div style="min-width:0;flex:1"><b>${esc(s.t)}</b><span class="mut">${esc(s.a || ' ')}</span></div></div>`; }).join('') || '<div class="mut" style="padding:8px 0">Todavía no elegiste canciones.</div>';
+  $('#list').innerHTML = tracks.map((x, i) => { const s = split(x.name); return `<div class="trk${i === cur ? ' on' : ''}" data-i="${i}"><span class="n">${i + 1}</span><div style="min-width:0;flex:1"><b>${esc(s.t)}</b><span class="mut">${esc(s.a || ' ')}</span></div></div>`; }).join('') || '<div class="mut" style="padding:8px 0">Todavía no hay canciones.</div>';
 }
-$('#list').onclick = e => { const r = e.target.closest('[data-i]'); if (r) play(+r.dataset.i); };
-// ---- reproducción ----
-let url = null;
-async function play(i) {
-  if (!tracks.length) return;
-  cur = (i + tracks.length) % tracks.length;
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(tracks[cur].blob); au.src = url;
-  try { await au.play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); }
-  const s = split(tracks[cur].name);
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Sonora', album: 'Sonora · prueba', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
-  log(`Suena ${cur + 1}: ${s.t}`, 'ok'); paint(); paintNow();
+$('#list').onclick = e => { const r = e.target.closest('[data-i]'); if (r) start(+r.dataset.i); };
+function paintMode() {
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  const mms = window.ManagedMediaSource || window.MediaSource;
+  $('#mInfo').textContent = mode === 'A' ? 'Usa dos reproductores: el segundo ya tiene lista la siguiente canción y arranca medio segundo antes del final.'
+    : (mms && mms.isTypeSupported && mms.isTypeSupported('audio/mpeg') ? 'Tu iPhone es compatible. Solo funciona con MP3.' : 'Ojo: este iPhone no acepta MP3 en este modo; probablemente fallará.');
 }
-function paintNow() { const x = tracks[cur]; const s = x ? split(x.name) : { t: '—', a: 'Elige una canción' }; $('#nowT').textContent = s.t; $('#nowA').textContent = s.a || 'Sonora'; $('#pp').textContent = au.paused ? '▶' : '❚❚'; }
-au.addEventListener('ended', () => { log('Terminó la canción → pasa a la siguiente'); play(cur + 1); });
-au.addEventListener('play', paintNow); au.addEventListener('pause', () => { paintNow(); if (!au.ended) log('Pausa'); });
-au.addEventListener('timeupdate', () => { if (au.duration) $('#prog i').style.width = (au.currentTime / au.duration * 100) + '%'; });
-au.addEventListener('error', () => log('Error del audio', 'bad'));
-$('#pp').onclick = () => { if (cur < 0) return play(0); au.paused ? au.play() : au.pause(); };
-$('#next').onclick = () => play(cur + 1); $('#prev').onclick = () => play(cur - 1);
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = b.dataset.m; localStorage.setItem('sonora-p2-mode', mode); stopAll(); cur = -1; paint(); paintNow(); paintMode(); log('Cambiaste al truco ' + mode); });
+
+function meta(i) {
+  const s = split(tracks[i].name);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Sonora', album: 'Sonora · prueba 2', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+}
+function paintNow() {
+  const x = tracks[cur], s = x ? split(x.name) : { t: '—', a: 'Elige una canción' };
+  $('#nowT').textContent = s.t; $('#nowA').textContent = s.a || 'Sonora';
+  $('#pp').textContent = active().paused ? '▶' : '❚❚'; paint();
+}
+let act = 0; const active = () => A[act];
+const urls = [null, null];
+function stopAll() { A.forEach((a, k) => { a.pause(); a.removeAttribute('src'); a.load(); if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = null; }); mms = null; bounds = []; }
+
+// ================= TRUCO A: dos reproductores =================
+let switching = false;
+function setSrc(k, i) { if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = URL.createObjectURL(tracks[i].blob); A[k].src = urls[k]; A[k].load(); A[k].dataset.i = i; }
+async function playA(i) {
+  i = (i + tracks.length) % tracks.length;
+  const o = 1 - act;
+  A[o].pause();
+  setSrc(act, i); cur = i;
+  try { await A[act].play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); }
+  meta(i); paintNow(); log(`Suena ${i + 1}`, 'ok');
+  preloadA();
+}
+function preloadA() { if (tracks.length > 1) setSrc(1 - act, (cur + 1) % tracks.length); }
+function jumpA(auto) { // pasa al reproductor que ya tiene cargada la siguiente
+  if (switching) return; switching = true;
+  const o = 1 - act, nxt = (cur + 1) % tracks.length;
+  if (+A[o].dataset.i !== nxt || !A[o].src) setSrc(o, nxt);
+  A[o].currentTime = 0;
+  const p = A[o].play();
+  const done = () => { const old = act; act = o; A[old].pause(); cur = nxt; meta(cur); paintNow(); log(`${auto ? 'Pasó SOLA' : 'Siguiente'} → ${cur + 1}`, auto ? 'ok' : ''); preloadA(); switching = false; };
+  if (p && p.then) p.then(done).catch(e => { switching = false; log('No pudo saltar: ' + e.message, 'bad'); }); else done();
+}
+A.forEach((a, k) => {
+  a.addEventListener('timeupdate', () => {
+    if (k !== act) return;
+    if (a.duration) $('#prog i').style.width = (a.currentTime / a.duration * 100) + '%';
+    if (mode === 'A' && a.duration && a.duration - a.currentTime < 0.6 && !a.paused) jumpA(true);
+    if (mode === 'B') trackB();
+  });
+  a.addEventListener('ended', () => { if (k !== act) return; if (mode === 'A') { log('Llegó al final sin saltar antes', 'bad'); jumpA(true); } else log('Terminó toda la pista'); });
+  a.addEventListener('play', () => k === act && paintNow()); a.addEventListener('pause', () => k === act && paintNow());
+  a.addEventListener('error', () => { if (a.getAttribute('src')) log('Error del audio (' + (a.error && a.error.code) + ')', 'bad'); });
+});
+
+// ================= TRUCO B: una sola pista (MediaSource) =================
+let mms = null, sb = null, bounds = [], lastIdx = -1;
+function stripID3(u8) {
+  let s = 0, e = u8.length;
+  if (u8[0] === 0x49 && u8[1] === 0x44 && u8[2] === 0x33) s = 10 + ((u8[6] << 21) | (u8[7] << 14) | (u8[8] << 7) | u8[9]) + ((u8[5] & 0x10) ? 10 : 0);
+  if (e > 128 && u8[e - 128] === 0x54 && u8[e - 127] === 0x41 && u8[e - 126] === 0x47) e -= 128;
+  return u8.subarray(s, e);
+}
+async function playB(i) {
+  stopAll(); act = 0;
+  const MS = window.ManagedMediaSource || window.MediaSource;
+  if (!MS) { log('Este iPhone no tiene MediaSource', 'bad'); return; }
+  const order = tracks.map((_, k) => (i + k) % tracks.length);
+  const a = A[0];
+  mms = new MS();
+  if (window.ManagedMediaSource) { a.disableRemotePlayback = true; }
+  urls[0] = URL.createObjectURL(mms); a.src = urls[0];
+  await new Promise(r => mms.addEventListener('sourceopen', r, { once: true }));
+  try { sb = mms.addSourceBuffer('audio/mpeg'); } catch (e) { log('No acepta MP3: ' + e.message, 'bad'); return; }
+  sb.mode = 'sequence';
+  bounds = []; lastIdx = -1;
+  const append = buf => new Promise((res, rej) => { sb.addEventListener('updateend', res, { once: true }); sb.addEventListener('error', rej, { once: true }); sb.appendBuffer(buf); });
+  for (let k = 0; k < order.length; k++) {
+    const startT = sb.buffered.length ? sb.buffered.end(sb.buffered.length - 1) : 0;
+    try { await append(stripID3(new Uint8Array(await tracks[order[k]].blob.arrayBuffer()))); }
+    catch (e) { log(`No pudo juntar la canción ${order[k] + 1}`, 'bad'); break; }
+    bounds.push({ t: startT, i: order[k] });
+    if (k === 0) { try { await a.play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); } }
+  }
+  try { mms.endOfStream(); } catch { }
+  log(`Pista armada con ${bounds.length} canciones`, 'ok');
+  trackB();
+}
+function trackB() {
+  if (!bounds.length) return;
+  const t = A[0].currentTime; let k = 0;
+  for (let j = 0; j < bounds.length; j++) if (bounds[j].t <= t + 0.2) k = j;
+  if (k !== lastIdx) { const first = lastIdx < 0; lastIdx = k; cur = bounds[k].i; meta(cur); paintNow(); log(first ? `Suena ${cur + 1}` : `Pasó SOLA → ${cur + 1}`, 'ok'); }
+}
+function stepB(d) { if (!bounds.length) return; const k = Math.max(0, Math.min(bounds.length - 1, lastIdx + d)); A[0].currentTime = bounds[k].t + 0.05; if (A[0].paused) A[0].play(); }
+
+// ---- controles ----
+function start(i) { if (!tracks.length) return; if (mode === 'A') playA(i); else playB(i); }
+$('#pp').onclick = () => { if (cur < 0) return start(0); const a = active(); a.paused ? a.play() : a.pause(); };
+$('#next').onclick = () => mode === 'A' ? (cur < 0 ? start(0) : jumpA(false)) : stepB(1);
+$('#prev').onclick = () => mode === 'A' ? playA(cur - 1) : stepB(-1);
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
-  ms.setActionHandler('play', () => { au.play(); log('⏯ desde la pantalla bloqueada'); });
-  ms.setActionHandler('pause', () => au.pause());
-  ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); play(cur + 1); });
-  ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); play(cur - 1); });
+  ms.setActionHandler('play', () => active().play());
+  ms.setActionHandler('pause', () => active().pause());
+  ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
+  ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
 }
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-$('#env').textContent = `Abierta ${standalone ? 'como app (pantalla de inicio)' : 'en Safari'} · ${navigator.userAgent.match(/OS [\d_]+/) ? 'iOS ' + navigator.userAgent.match(/OS ([\d_]+)/)[1].replace(/_/g, '.') : ''}`;
+const ios = navigator.userAgent.match(/OS ([\d_]+)/);
+$('#env').textContent = `Abierta ${standalone ? 'como app' : 'en Safari'} · ${ios ? 'iOS ' + ios[1].replace(/_/g, '.') : ''} · MediaSource: ${window.ManagedMediaSource ? 'Managed' : window.MediaSource ? 'normal' : 'no'}`;
+paintMode(); paintLog(); load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-paintLog(); load();
 </script>
 </body>
 </html>
