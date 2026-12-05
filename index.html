@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba 2</title>
+<title>Sonora · prueba 2b</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,7 +38,7 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba 2</span></h1>
+<h1>Sonora <span class="mut">· prueba 2b</span></h1>
 <div class="mut">Probamos dos trucos para que cambie de canción con el celular bloqueado.</div>
 
 <div class="card">
@@ -151,9 +151,22 @@ function jumpA(auto) { // pasa al reproductor que ya tiene cargada la siguiente
   const o = 1 - act, nxt = (cur + 1) % tracks.length;
   if (+A[o].dataset.i !== nxt || !A[o].src) setSrc(o, nxt);
   A[o].currentTime = 0;
+  const old = act; act = o; cur = nxt;           // cambio inmediato: nunca quedan dos sonando
   const p = A[o].play();
-  const done = () => { const old = act; act = o; A[old].pause(); cur = nxt; meta(cur); paintNow(); log(`${auto ? 'Pasó SOLA' : 'Siguiente'} → ${cur + 1}`, auto ? 'ok' : ''); preloadA(); switching = false; };
+  A[old].pause();
+  meta(cur); paintNow(); log(`${auto ? 'Pasó SOLA' : 'Siguiente'} → ${cur + 1}`, auto ? 'ok' : '');
+  const done = () => { posState(true); setTimeout(() => { preloadA(); switching = false; }, 1500); };
   if (p && p.then) p.then(done).catch(e => { switching = false; log('No pudo saltar: ' + e.message, 'bad'); }); else done();
+}
+// barra y segundos de la pantalla bloqueada
+let lastPos = 0;
+function posState(force) {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+  if (!force && Date.now() - lastPos < 1000) return; lastPos = Date.now();
+  const a = active(); let dur = a.duration, pos = a.currentTime;
+  if (mode === 'B' && bounds.length && lastIdx >= 0) { const b = bounds[lastIdx], n = bounds[lastIdx + 1]; const end = n ? n.t : a.duration; dur = end - b.t; pos = a.currentTime - b.t; }
+  if (!isFinite(dur) || dur <= 0) return;
+  try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.max(0, Math.min(pos, dur)), playbackRate: 1 }); navigator.mediaSession.playbackState = a.paused ? 'paused' : 'playing'; } catch (e) { }
 }
 A.forEach((a, k) => {
   a.addEventListener('timeupdate', () => {
@@ -161,7 +174,10 @@ A.forEach((a, k) => {
     if (a.duration) $('#prog i').style.width = (a.currentTime / a.duration * 100) + '%';
     if (mode === 'A' && a.duration && a.duration - a.currentTime < 0.6 && !a.paused) jumpA(true);
     if (mode === 'B') trackB();
+    posState();
   });
+  a.addEventListener('loadedmetadata', () => k === act && posState(true));
+  a.addEventListener('play', () => { if (k === act) { const o = A[1 - k]; if (!o.paused) { o.pause(); log('Evité que sonaran dos a la vez'); } posState(true); } else a.pause(); });
   a.addEventListener('ended', () => { if (k !== act) return; if (mode === 'A') { log('Llegó al final sin saltar antes', 'bad'); jumpA(true); } else log('Terminó toda la pista'); });
   a.addEventListener('play', () => k === act && paintNow()); a.addEventListener('pause', () => k === act && paintNow());
   a.addEventListener('error', () => { if (a.getAttribute('src')) log('Error del audio (' + (a.error && a.error.code) + ')', 'bad'); });
@@ -204,20 +220,21 @@ function trackB() {
   if (!bounds.length) return;
   const t = A[0].currentTime; let k = 0;
   for (let j = 0; j < bounds.length; j++) if (bounds[j].t <= t + 0.2) k = j;
-  if (k !== lastIdx) { const first = lastIdx < 0; lastIdx = k; cur = bounds[k].i; meta(cur); paintNow(); log(first ? `Suena ${cur + 1}` : `Pasó SOLA → ${cur + 1}`, 'ok'); }
+  if (k !== lastIdx) { const first = lastIdx < 0; lastIdx = k; cur = bounds[k].i; meta(cur); paintNow(); posState(true); log(first ? `Suena ${cur + 1}` : `Pasó SOLA → ${cur + 1}`, 'ok'); }
 }
-function stepB(d) { if (!bounds.length) return; const k = Math.max(0, Math.min(bounds.length - 1, lastIdx + d)); A[0].currentTime = bounds[k].t + 0.05; if (A[0].paused) A[0].play(); }
+function stepB(d) { if (!bounds.length) return; const k = Math.max(0, Math.min(bounds.length - 1, lastIdx + d)); A[0].currentTime = bounds[k].t + 0.05; if (A[0].paused) A[0].play(); setTimeout(() => posState(true), 300); }
 
 // ---- controles ----
 function start(i) { if (!tracks.length) return; if (mode === 'A') playA(i); else playB(i); }
-$('#pp').onclick = () => { if (cur < 0) return start(0); const a = active(); a.paused ? a.play() : a.pause(); };
+$('#pp').onclick = () => { if (cur < 0) return start(0); const a = active(); A[1 - act].pause(); a.paused ? a.play() : a.pause(); };
 $('#next').onclick = () => mode === 'A' ? (cur < 0 ? start(0) : jumpA(false)) : stepB(1);
 $('#prev').onclick = () => mode === 'A' ? playA(cur - 1) : stepB(-1);
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
-  ms.setActionHandler('play', () => active().play());
+  ms.setActionHandler('play', () => { A[1 - act].pause(); active().play(); });
   ms.setActionHandler('pause', () => active().pause());
   ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
+  try { ms.setActionHandler('seekto', d => { const a = active(); a.currentTime = (mode === 'B' && bounds[lastIdx] ? bounds[lastIdx].t : 0) + d.seekTime; posState(true); }); } catch (e) {}
   ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
 }
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
