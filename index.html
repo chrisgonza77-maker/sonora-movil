@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonora">
+<meta name="theme-color" content="#0e0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Sonora · prueba</title>
+<style>
+:root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 15px -apple-system, system-ui, sans-serif; padding: env(safe-area-inset-top) 16px calc(150px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; margin: 18px 0 2px; } .mut { color: var(--tx2); font-size: 13px; }
+.card { background: var(--bg2); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+.btn { display: block; width: 100%; background: var(--acc); color: #05251b; border: 0; border-radius: 22px; padding: 12px; font-size: 16px; font-weight: 600; margin-top: 10px; }
+.btn.g { background: #2c2f3b; color: var(--tx); font-weight: 500; }
+ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
+.trk { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #23252f; }
+.trk.on b { color: var(--acc); } .trk .n { width: 18px; color: var(--tx2); }
+.trk b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log div { font-size: 12.5px; padding: 3px 0; border-bottom: 1px solid #23252f; }
+.ok { color: var(--acc); } .bad { color: #ff7a7a; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; background: #15161c; border-top: 1px solid #2a2c36; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+#bar .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#prog { height: 4px; background: #2c2f3b; border-radius: 2px; margin: 8px 0; } #prog i { display: block; height: 4px; width: 0; background: var(--acc); border-radius: 2px; }
+.ctl { display: flex; justify-content: center; align-items: center; gap: 34px; }
+.ctl button { background: none; border: 0; color: var(--tx); font-size: 26px; }
+.ctl #pp { width: 54px; height: 54px; border-radius: 50%; background: var(--tx); color: var(--bg); font-size: 22px; }
+</style>
+</head>
+<body>
+<h1>Sonora <span class="mut">· prueba para iPhone</span></h1>
+<div class="mut">Esta página solo comprueba que la música siga sonando con el celular bloqueado.</div>
+
+<div class="card">
+  <b>Cómo probar</b>
+  <ol class="mut">
+    <li>Pulsa <b>Elegir canciones</b> y elige 2 o 3 canciones cortas desde Archivos.</li>
+    <li>Toca la primera para que empiece a sonar.</li>
+    <li><b>Bloquea el celular</b> y espera a que pase a la siguiente canción.</li>
+    <li>En la pantalla bloqueada revisa la carátula y los botones ⏮ ⏯ ⏭.</li>
+    <li>Desbloquea y mira el <b>Registro</b> de abajo.</li>
+  </ol>
+  <label class="btn" for="pick" style="text-align:center">Elegir canciones</label>
+  <input id="pick" type="file" accept="audio/*,.mp3,.m4a" multiple hidden>
+  <button class="btn g" id="clear">Borrar canciones guardadas</button>
+</div>
+
+<div class="card"><b>Canciones</b> <span class="mut" id="cnt"></span><div id="list"><div class="mut" style="padding:8px 0">Todavía no elegiste canciones.</div></div></div>
+<div class="card"><b>Registro</b> <span class="mut">(se guarda aunque cierres la app)</span><div id="log"></div><button class="btn g" id="logClear">Limpiar registro</button></div>
+<div class="mut" id="env"></div>
+
+<div id="bar">
+  <div class="t" id="nowT">—</div><div class="mut" id="nowA">Elige una canción</div>
+  <div id="prog"><i></i></div>
+  <div class="ctl"><button id="prev" aria-label="Anterior">⏮</button><button id="pp" aria-label="Reproducir o pausar">▶</button><button id="next" aria-label="Siguiente">⏭</button></div>
+</div>
+<audio id="au" preload="auto" playsinline></audio>
+
+<script>
+const $ = s => document.querySelector(s), au = $('#au');
+let tracks = [], cur = -1;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ---- registro (localStorage) ----
+const LOGK = 'sonora-prueba-log';
+function log(msg, cls) {
+  const L = JSON.parse(localStorage.getItem(LOGK) || '[]');
+  const d = new Date(), hh = d.toTimeString().slice(0, 8);
+  L.unshift({ t: hh, m: msg + ' · pantalla ' + (document.visibilityState === 'visible' ? 'visible' : 'bloqueada/oculta'), c: cls || '' });
+  localStorage.setItem(LOGK, JSON.stringify(L.slice(0, 60))); paintLog();
+}
+function paintLog() { const L = JSON.parse(localStorage.getItem(LOGK) || '[]'); $('#log').innerHTML = L.map(x => `<div class="${x.c}">${x.t} · ${esc(x.m)}</div>`).join('') || '<div class="mut">Vacío.</div>'; }
+$('#logClear').onclick = () => { localStorage.removeItem(LOGK); paintLog(); };
+document.addEventListener('visibilitychange', () => log(document.visibilityState === 'visible' ? 'Volviste a la app' : 'Saliste o bloqueaste'));
+// ---- canciones guardadas (IndexedDB: siguen ahí al volver a abrir) ----
+const db = new Promise((res, rej) => { const r = indexedDB.open('sonora-prueba', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const store = async mode => (await db).transaction('t', mode).objectStore('t');
+const all = async () => new Promise(async r => { const q = (await store('readonly')).getAll(); q.onsuccess = () => r(q.result.sort((a, b) => a.id - b.id)); });
+async function load() { tracks = await all(); paint(); }
+$('#pick').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const st = await store('readwrite'); let id = Date.now();
+  for (const f of files) st.put({ id: id++, name: f.name.replace(/\.[^.]+$/, ''), blob: f });
+  st.transaction.oncomplete = () => { log(`Guardaste ${files.length} canción(es)`, 'ok'); load(); };
+  e.target.value = '';
+};
+$('#clear').onclick = async () => { (await store('readwrite')).clear(); au.pause(); au.removeAttribute('src'); cur = -1; tracks = []; paint(); paintNow(); log('Borraste las canciones guardadas'); };
+function split(name) { const m = name.split(' - '); return m.length > 1 ? { a: m[0].trim(), t: m.slice(1).join(' - ').trim() } : { a: '', t: name }; }
+function paint() {
+  $('#cnt').textContent = tracks.length ? `· ${tracks.length}` : '';
+  $('#list').innerHTML = tracks.map((x, i) => { const s = split(x.name); return `<div class="trk${i === cur ? ' on' : ''}" data-i="${i}"><span class="n">${i + 1}</span><div style="min-width:0;flex:1"><b>${esc(s.t)}</b><span class="mut">${esc(s.a || ' ')}</span></div></div>`; }).join('') || '<div class="mut" style="padding:8px 0">Todavía no elegiste canciones.</div>';
+}
+$('#list').onclick = e => { const r = e.target.closest('[data-i]'); if (r) play(+r.dataset.i); };
+// ---- reproducción ----
+let url = null;
+async function play(i) {
+  if (!tracks.length) return;
+  cur = (i + tracks.length) % tracks.length;
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(tracks[cur].blob); au.src = url;
+  try { await au.play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); }
+  const s = split(tracks[cur].name);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Sonora', album: 'Sonora · prueba', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  log(`Suena ${cur + 1}: ${s.t}`, 'ok'); paint(); paintNow();
+}
+function paintNow() { const x = tracks[cur]; const s = x ? split(x.name) : { t: '—', a: 'Elige una canción' }; $('#nowT').textContent = s.t; $('#nowA').textContent = s.a || 'Sonora'; $('#pp').textContent = au.paused ? '▶' : '❚❚'; }
+au.addEventListener('ended', () => { log('Terminó la canción → pasa a la siguiente'); play(cur + 1); });
+au.addEventListener('play', paintNow); au.addEventListener('pause', () => { paintNow(); if (!au.ended) log('Pausa'); });
+au.addEventListener('timeupdate', () => { if (au.duration) $('#prog i').style.width = (au.currentTime / au.duration * 100) + '%'; });
+au.addEventListener('error', () => log('Error del audio', 'bad'));
+$('#pp').onclick = () => { if (cur < 0) return play(0); au.paused ? au.play() : au.pause(); };
+$('#next').onclick = () => play(cur + 1); $('#prev').onclick = () => play(cur - 1);
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler('play', () => { au.play(); log('⏯ desde la pantalla bloqueada'); });
+  ms.setActionHandler('pause', () => au.pause());
+  ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); play(cur + 1); });
+  ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); play(cur - 1); });
+}
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+$('#env').textContent = `Abierta ${standalone ? 'como app (pantalla de inicio)' : 'en Safari'} · ${navigator.userAgent.match(/OS [\d_]+/) ? 'iOS ' + navigator.userAgent.match(/OS ([\d_]+)/)[1].replace(/_/g, '.') : ''}`;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+paintLog(); load();
+</script>
+</body>
+</html>
