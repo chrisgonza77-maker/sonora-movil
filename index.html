@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba 3c</title>
+<title>Sonora · prueba 3d</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +41,7 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba 3c</span></h1>
+<h1>Sonora <span class="mut">· prueba 3d</span></h1>
 <div class="mut">Probamos el desvanecido entre canciones con el celular bloqueado.</div>
 
 <div class="card">
@@ -261,6 +261,9 @@ function handlers() {
   ms.setActionHandler('pause', softPause);
   ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
   ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
+  // con el mezclador, iOS muestra ⟲10 / ⟳10 en vez de ⏮ ⏭: los usamos para cambiar de canción
+  try { ms.setActionHandler('seekforward', () => { log('⟳ (siguiente) desde la pantalla bloqueada'); $('#next').onclick(); }); } catch (e) { }
+  try { ms.setActionHandler('seekbackward', () => { log('⟲ (anterior) desde la pantalla bloqueada'); $('#prev').onclick(); }); } catch (e) { }
   try { ms.setActionHandler('seekto', d => { active().currentTime = d.seekTime; posState(true); }); } catch (e) { }
 }
 handlers();
