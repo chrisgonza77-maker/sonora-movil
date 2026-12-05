@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e0f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Sonora · prueba 2b</title>
+<title>Sonora · prueba 3</title>
 <style>
 :root { --acc: #2fd3a0; --bg: #0e0f14; --bg2: #1a1c25; --tx: #e8e8ee; --tx2: #8b8d9b; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -19,10 +19,13 @@ h1 { font-size: 24px; margin: 18px 0 2px; } .mut { color: var(--tx2); font-size:
 .card { background: var(--bg2); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
 .btn { display: block; width: 100%; background: var(--acc); color: #05251b; border: 0; border-radius: 22px; padding: 12px; font-size: 16px; font-weight: 600; margin-top: 10px; text-align: center; }
 .btn.g { background: #2c2f3b; color: var(--tx); font-weight: 500; }
-.modes { display: flex; gap: 8px; margin-top: 8px; }
-.mode { flex: 1; background: #2c2f3b; color: var(--tx); border: 2px solid transparent; border-radius: 12px; padding: 10px 8px; font-size: 14px; text-align: left; }
-.mode b { display: block; font-size: 15px; } .mode span { color: var(--tx2); font-size: 12px; }
-.mode.on { border-color: var(--acc); } .mode.on b { color: var(--acc); }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tog { width: 51px; height: 31px; border-radius: 16px; background: #3a3d4a; position: relative; border: 0; flex: none; transition: background .2s; }
+.tog::after { content: ''; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: left .2s; }
+.tog.on { background: var(--acc); } .tog.on::after { left: 22px; }
+.dur { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2a2c36; }
+.dur.off { opacity: .4; pointer-events: none; }
+.dur input { width: 100%; accent-color: var(--acc); }
 ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 .trk { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #23252f; }
 .trk.on b { color: var(--acc); } .trk .n { width: 18px; color: var(--tx2); }
@@ -38,25 +41,27 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 </style>
 </head>
 <body>
-<h1>Sonora <span class="mut">· prueba 2b</span></h1>
-<div class="mut">Probamos dos trucos para que cambie de canción con el celular bloqueado.</div>
+<h1>Sonora <span class="mut">· prueba 3</span></h1>
+<div class="mut">Probamos el desvanecido entre canciones con el celular bloqueado.</div>
 
 <div class="card">
-  <b>1. Elige el truco</b>
-  <div class="modes">
-    <button class="mode" data-m="A"><b>Truco A</b><span>Salta a la siguiente justo antes de que termine</span></button>
-    <button class="mode" data-m="B"><b>Truco B</b><span>Junta las canciones en una sola pista</span></button>
+  <div class="sw"><div><b>Desvanecer entre canciones</b><div class="mut">Como en Sonora de la PC</div></div><button class="tog" id="fadeTog" aria-label="Desvanecer entre canciones"></button></div>
+  <div class="dur" id="durBox">
+    <div class="sw mut"><span>Duración</span><b id="durTxt" style="color:var(--tx)">6 s</b></div>
+    <input type="range" id="dur" min="2" max="12" step="1" value="6">
+    <div class="sw mut" style="font-size:11px"><span>2 s</span><span>12 s</span></div>
   </div>
-  <div class="mut" id="mInfo" style="margin-top:8px"></div>
+  <div class="mut" style="margin-top:8px">Apagado: cambio directo (el que ya funcionó bloqueado).</div>
 </div>
 
 <div class="card">
-  <b>2. Cómo probar</b>
+  <b>Cómo probar</b>
   <ol class="mut">
-    <li>Ten <b>2 o 3 canciones cortas</b> en la lista (las de la prueba anterior siguen guardadas).</li>
-    <li>Toca la primera, <b>bloquea el celular</b> y escucha si pasa sola a la siguiente.</li>
+    <li>Deja el desvanecido <b>encendido</b>. Para notarlo mejor, súbelo a <b>10 s</b>.</li>
+    <li>Toca la primera canción y adelántala cerca del final arrastrando la barra en la pantalla bloqueada (o espera).</li>
+    <li><b>Bloquea el celular</b> y escucha: la canción debe bajar mientras sube la siguiente.</li>
+    <li>Mira que en la pantalla bloqueada sigan los controles, el nombre y la barra.</li>
     <li>Desbloquea y mándame captura del <b>Registro</b>.</li>
-    <li>Repite con el otro truco.</li>
   </ol>
   <label class="btn" for="pick">Agregar canciones</label>
   <input id="pick" type="file" accept="audio/*,.mp3,.m4a" multiple hidden>
@@ -78,22 +83,29 @@ ol { margin: 6px 0 0 18px; padding: 0; } ol li { margin: 4px 0; }
 <script>
 const $ = s => document.querySelector(s);
 const A = [$('#a0'), $('#a1')];
-let tracks = [], cur = -1, mode = localStorage.getItem('sonora-p2-mode') || 'A';
+let tracks = [], cur = -1;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const vis = () => document.visibilityState === 'visible' ? 'visible' : 'BLOQUEADA';
 
+// ---- ajuste: desvanecido (encendido por defecto, 6 s) ----
+let fadeOn = localStorage.getItem('sonora-fade') !== '0', fadeSec = +(localStorage.getItem('sonora-fade-s') || 6);
+function paintFade() { $('#fadeTog').classList.toggle('on', fadeOn); $('#durBox').classList.toggle('off', !fadeOn); $('#dur').value = fadeSec; $('#durTxt').textContent = fadeSec + ' s'; }
+$('#fadeTog').onclick = () => { fadeOn = !fadeOn; localStorage.setItem('sonora-fade', fadeOn ? '1' : '0'); paintFade(); log('Desvanecido ' + (fadeOn ? 'encendido' : 'apagado')); };
+$('#dur').oninput = e => { fadeSec = +e.target.value; localStorage.setItem('sonora-fade-s', fadeSec); paintFade(); };
+
 // ---- registro ----
 const LOGK = 'sonora-prueba-log';
+let ctx = null; const G = [null, null];
 function log(msg, cls) {
   const L = JSON.parse(localStorage.getItem(LOGK) || '[]');
-  L.unshift({ t: new Date().toTimeString().slice(0, 8), m: `[${mode}] ${msg} · pantalla ${vis()}`, c: cls || '' });
+  L.unshift({ t: new Date().toTimeString().slice(0, 8), m: `${msg} · pantalla ${vis()}`, c: cls || '' });
   localStorage.setItem(LOGK, JSON.stringify(L.slice(0, 80))); paintLog();
 }
 function paintLog() { const L = JSON.parse(localStorage.getItem(LOGK) || '[]'); $('#log').innerHTML = L.map(x => `<div class="${x.c}">${x.t} · ${esc(x.m)}</div>`).join('') || '<div class="mut">Vacío.</div>'; }
 $('#logClear').onclick = () => { localStorage.removeItem(LOGK); paintLog(); };
-document.addEventListener('visibilitychange', () => log(document.visibilityState === 'visible' ? 'Volviste a la app' : 'Bloqueaste o saliste'));
+document.addEventListener('visibilitychange', () => log((document.visibilityState === 'visible' ? 'Volviste a la app' : 'Bloqueaste o saliste') + (ctx ? ' · mezclador: ' + ctx.state : '')));
 
-// ---- canciones (misma base de la prueba 1) ----
+// ---- canciones (misma base de las pruebas anteriores) ----
 const db = new Promise((res, rej) => { const r = indexedDB.open('sonora-prueba', 1); r.onupgradeneeded = () => r.result.createObjectStore('t', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const store = async m => (await db).transaction('t', m).objectStore('t');
 const all = async () => new Promise(async r => { const q = (await store('readonly')).getAll(); q.onsuccess = () => r(q.result.sort((a, b) => a.id - b.id)); });
@@ -111,136 +123,126 @@ function paint() {
   $('#cnt').textContent = tracks.length ? `· ${tracks.length}` : '';
   $('#list').innerHTML = tracks.map((x, i) => { const s = split(x.name); return `<div class="trk${i === cur ? ' on' : ''}" data-i="${i}"><span class="n">${i + 1}</span><div style="min-width:0;flex:1"><b>${esc(s.t)}</b><span class="mut">${esc(s.a || ' ')}</span></div></div>`; }).join('') || '<div class="mut" style="padding:8px 0">Todavía no hay canciones.</div>';
 }
-$('#list').onclick = e => { const r = e.target.closest('[data-i]'); if (r) start(+r.dataset.i); };
-function paintMode() {
-  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-  const mms = window.ManagedMediaSource || window.MediaSource;
-  $('#mInfo').textContent = mode === 'A' ? 'Usa dos reproductores: el segundo ya tiene lista la siguiente canción y arranca medio segundo antes del final.'
-    : (mms && mms.isTypeSupported && mms.isTypeSupported('audio/mpeg') ? 'Tu iPhone es compatible. Solo funciona con MP3.' : 'Ojo: este iPhone no acepta MP3 en este modo; probablemente fallará.');
-}
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = b.dataset.m; localStorage.setItem('sonora-p2-mode', mode); stopAll(); cur = -1; paint(); paintNow(); paintMode(); log('Cambiaste al truco ' + mode); });
+$('#list').onclick = e => { const r = e.target.closest('[data-i]'); if (r) playAt(+r.dataset.i); };
 
 function meta(i) {
   const s = split(tracks[i].name);
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Sonora', album: 'Sonora · prueba 2', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.t, artist: s.a || 'Sonora', album: 'Sonora · prueba 3', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
 }
 function paintNow() {
   const x = tracks[cur], s = x ? split(x.name) : { t: '—', a: 'Elige una canción' };
   $('#nowT').textContent = s.t; $('#nowA').textContent = s.a || 'Sonora';
   $('#pp').textContent = active().paused ? '▶' : '❚❚'; paint();
 }
-let act = 0; const active = () => A[act];
-const urls = [null, null];
-function stopAll() { A.forEach((a, k) => { a.pause(); a.removeAttribute('src'); a.load(); if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = null; }); mms = null; bounds = []; }
 
-// ================= TRUCO A: dos reproductores =================
-let switching = false;
+// ---- mezclador (Web Audio): permite bajar y subir el volumen en iPhone ----
+function mixer() {
+  if (ctx || !fadeOn) return;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    A.forEach((a, k) => { const s = ctx.createMediaElementSource(a); G[k] = ctx.createGain(); s.connect(G[k]).connect(ctx.destination); });
+    ctx.onstatechange = () => log('Mezclador: ' + ctx.state, ctx.state === 'running' ? '' : 'bad');
+    log('Mezclador listo', 'ok');
+  } catch (e) { ctx = null; log('No se pudo crear el mezclador: ' + e.message, 'bad'); }
+}
+function gainNow(k, v) { if (!G[k]) return; const t = ctx.currentTime; G[k].gain.cancelScheduledValues(t); G[k].gain.setValueAtTime(v, t); }
+function wake() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { }); }
+
+// ---- reproducción con dos reproductores ----
+let act = 0, switching = false, fading = -1, fadeTimer = null;
+const active = () => A[act];
+const urls = [null, null];
+function stopAll() { clearTimeout(fadeTimer); fading = -1; A.forEach((a, k) => { a.pause(); a.removeAttribute('src'); a.load(); if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = null; }); }
 function setSrc(k, i) { if (urls[k]) URL.revokeObjectURL(urls[k]); urls[k] = URL.createObjectURL(tracks[i].blob); A[k].src = urls[k]; A[k].load(); A[k].dataset.i = i; }
-async function playA(i) {
+function preload() { if (tracks.length > 1) setSrc(1 - act, (cur + 1) % tracks.length); }
+function endFade() { clearTimeout(fadeTimer); if (fading >= 0) { const f = fading; fading = -1; A[f].pause(); gainNow(f, 1); preload(); } }
+async function playAt(i) {
+  if (!tracks.length) return;
+  mixer(); wake(); endFade();
   i = (i + tracks.length) % tracks.length;
-  const o = 1 - act;
-  A[o].pause();
+  A[1 - act].pause(); gainNow(act, 1); gainNow(1 - act, 1);
   setSrc(act, i); cur = i;
   try { await A[act].play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); }
-  meta(i); paintNow(); log(`Suena ${i + 1}`, 'ok');
-  preloadA();
+  meta(i); paintNow(); log(`Suena ${i + 1}`, 'ok'); posState(true);
+  preload();
 }
-function preloadA() { if (tracks.length > 1) setSrc(1 - act, (cur + 1) % tracks.length); }
-function jumpA(auto) { // pasa al reproductor que ya tiene cargada la siguiente
-  if (switching) return; switching = true;
+// cambio directo (sin desvanecido, o al tocar ⏭)
+function jump(auto) {
+  if (switching || !tracks.length) return; switching = true;
+  endFade(); wake();
   const o = 1 - act, nxt = (cur + 1) % tracks.length;
   if (+A[o].dataset.i !== nxt || !A[o].src) setSrc(o, nxt);
-  A[o].currentTime = 0;
-  const old = act; act = o; cur = nxt;           // cambio inmediato: nunca quedan dos sonando
-  const p = A[o].play();
-  A[old].pause();
+  A[o].currentTime = 0; gainNow(o, 1);
+  const old = act; act = o; cur = nxt;
+  const p = A[o].play(); A[old].pause();
   meta(cur); paintNow(); log(`${auto ? 'Pasó SOLA' : 'Siguiente'} → ${cur + 1}`, auto ? 'ok' : '');
-  const done = () => { posState(true); setTimeout(() => { preloadA(); switching = false; }, 1500); };
+  const done = () => { posState(true); setTimeout(() => { preload(); switching = false; }, 1500); };
   if (p && p.then) p.then(done).catch(e => { switching = false; log('No pudo saltar: ' + e.message, 'bad'); }); else done();
 }
-// barra y segundos de la pantalla bloqueada
+// desvanecido: la actual baja mientras la siguiente sube
+function crossfade() {
+  if (switching || fading >= 0) return;
+  if (!ctx || tracks.length < 2) return jump(true);
+  const old = act, o = 1 - act, nxt = (cur + 1) % tracks.length, a = A[old];
+  const rem = Math.max(0.5, a.duration - a.currentTime), dur = Math.min(fadeSec, rem);
+  if (+A[o].dataset.i !== nxt || !A[o].src) setSrc(o, nxt);
+  wake(); A[o].currentTime = 0;
+  const t = ctx.currentTime;
+  G[o].gain.cancelScheduledValues(t); G[o].gain.setValueAtTime(0.0001, t); G[o].gain.linearRampToValueAtTime(1, t + dur);
+  G[old].gain.cancelScheduledValues(t); G[old].gain.setValueAtTime(1, t); G[old].gain.linearRampToValueAtTime(0.0001, t + rem);
+  fading = old; act = o; cur = nxt;
+  const p = A[o].play();
+  meta(cur); paintNow(); log(`Desvanece → ${cur + 1} (${Math.round(dur)} s)`, 'ok');
+  if (p && p.then) p.then(() => posState(true)).catch(e => { log('No pudo empezar la siguiente: ' + e.message, 'bad'); });
+  fadeTimer = setTimeout(endFade, rem * 1000 + 300);
+}
 let lastPos = 0;
 function posState(force) {
   if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
   if (!force && Date.now() - lastPos < 1000) return; lastPos = Date.now();
-  const a = active(); let dur = a.duration, pos = a.currentTime;
-  if (mode === 'B' && bounds.length && lastIdx >= 0) { const b = bounds[lastIdx], n = bounds[lastIdx + 1]; const end = n ? n.t : a.duration; dur = end - b.t; pos = a.currentTime - b.t; }
+  const a = active(), dur = a.duration;
   if (!isFinite(dur) || dur <= 0) return;
-  try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.max(0, Math.min(pos, dur)), playbackRate: 1 }); navigator.mediaSession.playbackState = a.paused ? 'paused' : 'playing'; } catch (e) { }
+  try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.max(0, Math.min(a.currentTime, dur)), playbackRate: 1 }); navigator.mediaSession.playbackState = a.paused ? 'paused' : 'playing'; } catch (e) { }
 }
 A.forEach((a, k) => {
   a.addEventListener('timeupdate', () => {
     if (k !== act) return;
     if (a.duration) $('#prog i').style.width = (a.currentTime / a.duration * 100) + '%';
-    if (mode === 'A' && a.duration && a.duration - a.currentTime < 0.6 && !a.paused) jumpA(true);
-    if (mode === 'B') trackB();
+    const rem = a.duration - a.currentTime;
+    if (a.duration && !a.paused && !switching && fading < 0) {
+      if (fadeOn && ctx && rem <= fadeSec) crossfade();
+      else if (rem < 0.6) jump(true);
+    }
     posState();
   });
+  a.addEventListener('ended', () => { if (k === fading) { endFade(); return; } if (k !== act) return; log('Llegó al final sin cambiar antes', 'bad'); jump(true); });
   a.addEventListener('loadedmetadata', () => k === act && posState(true));
-  a.addEventListener('play', () => { if (k === act) { const o = A[1 - k]; if (!o.paused) { o.pause(); log('Evité que sonaran dos a la vez'); } posState(true); } else a.pause(); });
-  a.addEventListener('ended', () => { if (k !== act) return; if (mode === 'A') { log('Llegó al final sin saltar antes', 'bad'); jumpA(true); } else log('Terminó toda la pista'); });
-  a.addEventListener('play', () => k === act && paintNow()); a.addEventListener('pause', () => k === act && paintNow());
+  a.addEventListener('play', () => { if (k === act) { const o = A[1 - k]; if (!o.paused && 1 - k !== fading) { o.pause(); log('Evité que sonaran dos a la vez'); } posState(true); paintNow(); } else if (k !== fading) a.pause(); });
+  a.addEventListener('pause', () => k === act && paintNow());
   a.addEventListener('error', () => { if (a.getAttribute('src')) log('Error del audio (' + (a.error && a.error.code) + ')', 'bad'); });
 });
 
-// ================= TRUCO B: una sola pista (MediaSource) =================
-let mms = null, sb = null, bounds = [], lastIdx = -1;
-function stripID3(u8) {
-  let s = 0, e = u8.length;
-  if (u8[0] === 0x49 && u8[1] === 0x44 && u8[2] === 0x33) s = 10 + ((u8[6] << 21) | (u8[7] << 14) | (u8[8] << 7) | u8[9]) + ((u8[5] & 0x10) ? 10 : 0);
-  if (e > 128 && u8[e - 128] === 0x54 && u8[e - 127] === 0x41 && u8[e - 126] === 0x47) e -= 128;
-  return u8.subarray(s, e);
-}
-async function playB(i) {
-  stopAll(); act = 0;
-  const MS = window.ManagedMediaSource || window.MediaSource;
-  if (!MS) { log('Este iPhone no tiene MediaSource', 'bad'); return; }
-  const order = tracks.map((_, k) => (i + k) % tracks.length);
-  const a = A[0];
-  mms = new MS();
-  if (window.ManagedMediaSource) { a.disableRemotePlayback = true; }
-  urls[0] = URL.createObjectURL(mms); a.src = urls[0];
-  await new Promise(r => mms.addEventListener('sourceopen', r, { once: true }));
-  try { sb = mms.addSourceBuffer('audio/mpeg'); } catch (e) { log('No acepta MP3: ' + e.message, 'bad'); return; }
-  sb.mode = 'sequence';
-  bounds = []; lastIdx = -1;
-  const append = buf => new Promise((res, rej) => { sb.addEventListener('updateend', res, { once: true }); sb.addEventListener('error', rej, { once: true }); sb.appendBuffer(buf); });
-  for (let k = 0; k < order.length; k++) {
-    const startT = sb.buffered.length ? sb.buffered.end(sb.buffered.length - 1) : 0;
-    try { await append(stripID3(new Uint8Array(await tracks[order[k]].blob.arrayBuffer()))); }
-    catch (e) { log(`No pudo juntar la canción ${order[k] + 1}`, 'bad'); break; }
-    bounds.push({ t: startT, i: order[k] });
-    if (k === 0) { try { await a.play(); } catch (e) { log('No pudo empezar: ' + e.message, 'bad'); } }
-  }
-  try { mms.endOfStream(); } catch { }
-  log(`Pista armada con ${bounds.length} canciones`, 'ok');
-  trackB();
-}
-function trackB() {
-  if (!bounds.length) return;
-  const t = A[0].currentTime; let k = 0;
-  for (let j = 0; j < bounds.length; j++) if (bounds[j].t <= t + 0.2) k = j;
-  if (k !== lastIdx) { const first = lastIdx < 0; lastIdx = k; cur = bounds[k].i; meta(cur); paintNow(); posState(true); log(first ? `Suena ${cur + 1}` : `Pasó SOLA → ${cur + 1}`, 'ok'); }
-}
-function stepB(d) { if (!bounds.length) return; const k = Math.max(0, Math.min(bounds.length - 1, lastIdx + d)); A[0].currentTime = bounds[k].t + 0.05; if (A[0].paused) A[0].play(); setTimeout(() => posState(true), 300); }
-
 // ---- controles ----
-function start(i) { if (!tracks.length) return; if (mode === 'A') playA(i); else playB(i); }
-$('#pp').onclick = () => { if (cur < 0) return start(0); const a = active(); A[1 - act].pause(); a.paused ? a.play() : a.pause(); };
-$('#next').onclick = () => mode === 'A' ? (cur < 0 ? start(0) : jumpA(false)) : stepB(1);
-$('#prev').onclick = () => mode === 'A' ? playA(cur - 1) : stepB(-1);
+function toggle() {
+  if (cur < 0) return playAt(0);
+  const a = active(); wake();
+  if (a.paused) { a.play(); } else { a.pause(); if (fading >= 0) endFade(); }
+}
+$('#pp').onclick = toggle;
+$('#next').onclick = () => cur < 0 ? playAt(0) : jump(false);
+$('#prev').onclick = () => { if (active().currentTime > 3) { active().currentTime = 0; posState(true); } else playAt(cur - 1); };
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
-  ms.setActionHandler('play', () => { A[1 - act].pause(); active().play(); });
-  ms.setActionHandler('pause', () => active().pause());
+  ms.setActionHandler('play', () => { wake(); active().play(); });
+  ms.setActionHandler('pause', () => { active().pause(); if (fading >= 0) endFade(); });
   ms.setActionHandler('nexttrack', () => { log('⏭ desde la pantalla bloqueada'); $('#next').onclick(); });
-  try { ms.setActionHandler('seekto', d => { const a = active(); a.currentTime = (mode === 'B' && bounds[lastIdx] ? bounds[lastIdx].t : 0) + d.seekTime; posState(true); }); } catch (e) {}
   ms.setActionHandler('previoustrack', () => { log('⏮ desde la pantalla bloqueada'); $('#prev').onclick(); });
+  try { ms.setActionHandler('seekto', d => { active().currentTime = d.seekTime; posState(true); }); } catch (e) { }
 }
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = navigator.userAgent.match(/OS ([\d_]+)/);
-$('#env').textContent = `Abierta ${standalone ? 'como app' : 'en Safari'} · ${ios ? 'iOS ' + ios[1].replace(/_/g, '.') : ''} · MediaSource: ${window.ManagedMediaSource ? 'Managed' : window.MediaSource ? 'normal' : 'no'}`;
-paintMode(); paintLog(); load();
+$('#env').textContent = `Abierta ${standalone ? 'como app' : 'en Safari'} · ${ios ? 'iOS ' + ios[1].replace(/_/g, '.') : ''}`;
+paintFade(); paintLog(); load();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
