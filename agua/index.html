@@ -93,7 +93,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <div class="sp"><h2>Litros por <span id="glbl">día</span></h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro</span></div>
   <div class="chart" id="chart"></div>
   <div class="seg" id="seg"><button data-g="d" class="on">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div>
-  <div class="small">Cada barra suma lo registrado hasta esa lectura. Las rayadas son días sin servicio.</div>
+  <div class="small">Cada barra suma lo registrado hasta esa lectura. Las rayadas son días sin servicio. “lavado?” es un estimado según el consumo.</div>
  </div>
  <div class="card"><h2>¿A qué hora se consume más?</h2><div id="hor"></div></div>
 </section>
@@ -115,7 +115,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
  </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.1 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
@@ -233,17 +233,17 @@ function renderGra(){
  const g=new Map();
  for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
  if(gmode==='d')for(const k of D.noService)if(!g.has(k)){const s0=sorted();if(s0.length&&k>=dayKey(parseTs(s0[0].ts))&&k<=dayKey(parseTs(s0[s0.length-1].ts)))g.set(k,{l2:0,l3:0})}
- const keys=[...g.keys()].sort();
+ const keys=[...g.keys()].sort(),WG=gmode==='d'?washGuess():{};
  if(!keys.length){$('chart').innerHTML='<div class="small">Sin datos aún.</div>'}
  else{
   const mx=Math.max(1,...keys.map(k=>g.get(k).l2+g.get(k).l3));
   const bw=44,gap=14,Hh=150,W=Math.max(300,keys.length*(bw+gap)+gap);
-  let sv=`<svg width="${W}" height="${Hh+48}" role="img" aria-label="Litros por ${$('glbl').textContent}"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
+  let sv=`<svg width="${W}" height="${Hh+54}" role="img" aria-label="Litros por ${$('glbl').textContent}"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
   keys.forEach((k,i)=>{
    const v=g.get(k),x=gap+i*(bw+gap),h2=v.l2/mx*Hh,h3=v.l3/mx*Hh,ns=gmode==='d'&&D.noService.includes(k);
    if(ns)sv+=`<rect x="${x}" y="18" width="${bw}" height="${Hh}" rx="5" fill="url(#hz)"/>`;
    sv+=`<rect x="${x}" y="${18+Hh-h2}" width="${bw}" height="${h2}" fill="#1D63C9"/><rect x="${x}" y="${18+Hh-h2-h3}" width="${bw}" height="${h3}" fill="#C9661C"/>`;
-   sv+=`<text x="${x+bw/2}" y="${12+Hh-h2-h3}" text-anchor="middle" font-size="11" font-weight="700" fill="#13202D">${ns?'sin agua':L(v.l2+v.l3)}</text><text x="${x+bw/2}" y="${Hh+36}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>`;
+   sv+=`<text x="${x+bw/2}" y="${12+Hh-h2-h3}" text-anchor="middle" font-size="11" font-weight="700" fill="#13202D">${ns?'sin agua':L(v.l2+v.l3)}</text><text x="${x+bw/2}" y="${Hh+36}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>${WG[k]&&WG[k].some(w=>w.n>0)?`<text x="${x+bw/2}" y="${Hh+48}" text-anchor="middle" font-size="10" font-weight="700" fill="#174F9F">lavado?</text>`:''}`;
   });
   $('chart').innerHTML=sv+'</svg>';
  }
@@ -257,6 +257,24 @@ function renderGra(){
  }
  const bm=Math.max(1,...B.map(b=>b.l)),top=B.reduce((a,b)=>b.l>a.l?b:a);
  $('hor').innerHTML=used?B.map(b=>`<div class="hb"><div><b>${b.n}</b><div class="small">${b.r} h</div></div><div class="bar"><i style="width:${Math.max(1,b.l/bm*100)}%;${b===top?'':'background:#7FBFAE'}"></i></div><div class="r"><b>${L(b.l)} L</b></div></div>`).join('')+`<div class="msg ok">Mayor consumo: <b>${top.n.toLowerCase()}</b>. Calculado con ${used} periodo(s) de 12 h o menos. Con 2 lecturas al día (07:00 y 21:00) sale más preciso.</div>`:'<div class="small">Para ver horarios registra al menos 2 lecturas en el mismo día (por ejemplo 07:00 y 21:00).</div>';
+}
+
+
+// ---------- posible lavado de ropa (estimado por el consumo) ----------
+// Lavadora de tapa arriba: ~120-150 L por lavada (hasta ~200 en ciclo pesado).
+function washGuess(){
+ const P=periods(),days=new Map();
+ for(const p of P){if(nsHours(p.t0,p.t1)>0)continue;const k=dayKey(p.t1);const v=days.get(k)||{h:0,l2:0,l3:0};v.h+=p.h;v.l2+=p.l2;v.l3+=p.l3;days.set(k,v)}
+ const out={};
+ for(const [f,key] of [['2do','l2'],['3er','l3']]){
+  const rates=[...days.values()].filter(v=>v.h>=12).map(v=>v[key]/v.h*24).sort((a,b)=>a-b);
+  if(rates.length<3)continue;
+  const base=rates[Math.floor((rates.length-1)/2)];
+  for(const [k,v] of days){if(v.h<12)continue;const extra=v[key]-base*v.h/24;
+   let n=0;if(extra>=90&&extra<250)n=1;else if(extra>=250&&extra<=450)n=2;else if(extra>450)n=-1;
+   if(n){(out[k]=out[k]||[]).push({f,n,extra,base})}}
+ }
+ return out;
 }
 
 // ---------- alertas ----------
@@ -282,9 +300,14 @@ function renderAle(){
   const q2=s.a2/D.people.p2,q3=s.a3/D.people.p3,hi=q2>=q3?['2do',q2,'3er',q3]:['3er',q3,'2do',q2];
   if(hi[3]>0&&hi[1]/hi[3]>=2){const wo=(hi[2]==='3er'?D.workOut.p3:D.workOut.p2);out.push(card('in','Comparación',`El ${hi[0]} piso gasta ${(hi[1]/hi[3]).toFixed(1)} veces más por persona`,`${L(hi[1])} L frente a ${L(hi[3])} L por persona al día.${wo?` En el ${hi[2]} piso todos trabajan fuera, así que es normal que gasten menos en casa.`:''}`))}
  }
+ const W=washGuess();
+ for(const k of Object.keys(W).sort().reverse().slice(0,7))for(const w of W[k]){
+  if(w.n>0)out.push(card('in','Posible lavado de ropa',`${fmtDay(k)} · ${w.f} piso: parece ${w.n===1?'1 lavada':'2 lavadas'}`,`Ese día gastó unos ${L(w.extra)} L más de lo normal (${L(w.base)} L/día). Una lavadora de tapa arriba usa 120 a 150 L por lavada. Es un estimado, no algo seguro.`));
+  else out.push(card('wa','Revisar',`${fmtDay(k)} · ${w.f} piso: consumo muy alto`,`Unos ${L(w.extra)} L más de lo normal (${L(w.base)} L/día). Es más de lo que explican 2 lavadas: puede ser limpieza grande, riego, visitas o una fuga.`));
+ }
  if(s&&s.days>=3){
   const g=new Map();for(const p of P){const k=dayKey(p.t1);g.set(k,(g.get(k)||0)+p.l2+p.l3)}
-  const avg=(s.l2+s.l3)/s.days;for(const [k,v] of g)if(v>avg*1.5&&v>100)out.push(card('in','Día alto',`El ${fmtDay(k)} se consumió más de lo normal`,`${L(v)} L frente a un promedio de ${L(avg)} L/día. ¿Lavado de ropa, limpieza o visitas?`));
+  const avg=(s.l2+s.l3)/s.days;for(const [k,v] of g)if(v>avg*1.5&&v>100&&!W[k])out.push(card('in','Día alto',`El ${fmtDay(k)} se consumió más de lo normal`,`${L(v)} L frente a un promedio de ${L(avg)} L/día. ¿Lavado de ropa, limpieza o visitas?`));
  }
  out.push(card('in','Sugerencia','Prueba de fuga una vez al mes','Con todos los caños cerrados, mira 2 minutos la estrella negra y la aguja x0.0001 de cada medidor. Si se mueven, hay una fuga en ese piso.'));
  for(const k of D.noService)out.push(card('mu','Día sin servicio',`${fmtDay(k)} marcado sin agua`,'No cuenta para el promedio por día.'));
