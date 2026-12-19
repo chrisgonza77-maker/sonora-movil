@@ -40,8 +40,13 @@ button{font:inherit;cursor:pointer}
 .list .it{display:grid;grid-template-columns:1.3fr 1fr 1fr 30px;gap:6px;padding:9px 0;border-top:1px solid var(--ln);font-size:13px;align-items:center}
 .r{text-align:right}.c2{color:var(--b);font-weight:700}.c3{color:var(--o);font-weight:700}
 .x{border:0;background:none;color:var(--mut);font-size:18px;min-height:36px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tile .n{font-size:24px!important}
+.ct{color:#0F6E5C;font-weight:800}
+:root{--t:#0F6E5C}
+.tr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;font-size:13px;padding:6px 0;border-top:1px solid var(--ln);text-align:right}.tr>span:first-child{text-align:left}
+.th{font-size:11px;color:var(--mut);font-weight:700;border-top:0}.tt{border-top:2px solid var(--ink);font-weight:800;font-size:14px}
+.tile{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px}
 .tile .n{font-size:28px;font-weight:800}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:36px;border:1px solid var(--ln);border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
 .seg button.on{background:var(--b);color:#fff;border-color:var(--b)}
@@ -90,10 +95,11 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
 <section id="v-gra" class="view hide">
  <div class="tiles" id="tiles"></div>
  <div class="card">
-  <div class="sp"><h2>Litros por <span id="glbl">día</span></h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro</span></div>
+  <div class="sp"><h2>Litros por <span id="glbl">día</span> y piso</h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro <b class="ct">●</b> ambos</span></div>
   <div class="chart" id="chart"></div>
+  <div id="gtab"></div>
   <div class="seg" id="seg"><button data-g="d" class="on">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div>
-  <div class="small">Cada barra suma lo registrado hasta esa lectura. Las rayadas son días sin servicio. “lavado?” es un estimado según el consumo.</div>
+  <div class="small">Cada día suma lo registrado hasta su última lectura. Las rayadas son días sin servicio. “lavado?” es un estimado según el consumo.</div>
  </div>
  <div class="card"><h2>¿A qué hora se consume más?</h2><div id="hor"></div></div>
 </section>
@@ -115,7 +121,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
  </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1.2 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.3 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
@@ -233,27 +239,34 @@ function groupKey(d){
 function groupLabel(k){if(gmode==='m'){const [y,m]=k.split('-');return `${m}/${y.slice(2)}`}if(gmode==='w')return 'sem '+fmtDay(k);return fmtDay(k)}
 function renderGra(){
  const s=stats();
- const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L por persona al día${w?' · trabajan fuera':''}`:'';
- $('tiles').innerHTML=s?`<div class="tile"><div class="small"><b>2do piso</b></div><div class="n c2">${isFinite(s.a2)?L(s.a2):'—'}</div><div class="small">L/día · ${per(s.a2,D.people.p2,D.workOut.p2)}</div></div><div class="tile"><div class="small"><b>3er piso</b></div><div class="n c3">${isFinite(s.a3)?L(s.a3):'—'}</div><div class="small">L/día · ${per(s.a3,D.people.p3,D.workOut.p3)}</div></div><div class="small" style="grid-column:1/3">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
+ const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L/pers.${w?' · trabajan fuera':''}`:'Pon las personas en Exportar';
+ const tile=(lb,v,cl,sub)=>`<div class="tile"><div class="small"><b>${lb}</b></div><div class="n" style="color:${cl}">${v}</div><div class="small">L/día · ${sub}</div></div>`;
+ $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Ambos',isFinite(s.a2+s.a3)?L(s.a2+s.a3):'—','var(--t)','toda la casa')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
  $('glbl').textContent={d:'día',w:'semana',m:'mes'}[gmode];
- // barras
  const g=new Map();
  for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
  if(gmode==='d')for(const k of D.noService)if(!g.has(k)){const s0=sorted();if(s0.length&&k>=dayKey(parseTs(s0[0].ts))&&k<=dayKey(parseTs(s0[s0.length-1].ts)))g.set(k,{l2:0,l3:0})}
  const keys=[...g.keys()].sort(),WG=gmode==='d'?washGuess():{};
- if(!keys.length){$('chart').innerHTML='<div class="small">Sin datos aún.</div>'}
- else{
-  const mx=Math.max(1,...keys.map(k=>g.get(k).l2+g.get(k).l3));
-  const bw=44,gap=14,Hh=150,W=Math.max(300,keys.length*(bw+gap)+gap);
-  let sv=`<svg width="${W}" height="${Hh+54}" role="img" aria-label="Litros por ${$('glbl').textContent}"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
-  keys.forEach((k,i)=>{
-   const v=g.get(k),x=gap+i*(bw+gap),h2=v.l2/mx*Hh,h3=v.l3/mx*Hh,ns=gmode==='d'&&D.noService.includes(k);
-   if(ns)sv+=`<rect x="${x}" y="18" width="${bw}" height="${Hh}" rx="5" fill="url(#hz)"/>`;
-   sv+=`<rect x="${x}" y="${18+Hh-h2}" width="${bw}" height="${h2}" fill="#1D63C9"/><rect x="${x}" y="${18+Hh-h2-h3}" width="${bw}" height="${h3}" fill="#C9661C"/>`;
-   sv+=`<text x="${x+bw/2}" y="${12+Hh-h2-h3}" text-anchor="middle" font-size="11" font-weight="700" fill="#13202D">${ns?'sin agua':L(v.l2+v.l3)}</text><text x="${x+bw/2}" y="${Hh+36}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>${WG[k]&&WG[k].some(w=>w.n>0)?`<text x="${x+bw/2}" y="${Hh+48}" text-anchor="middle" font-size="10" font-weight="700" fill="#174F9F">lavado?</text>`:''}`;
-  });
-  $('chart').innerHTML=sv+'</svg>';
- }
+ if(!keys.length){$('chart').innerHTML='<div class="small">Sin datos aún.</div>';$('gtab').innerHTML='';return renderHor()}
+ const mx=Math.max(1,...keys.map(k=>Math.max(g.get(k).l2,g.get(k).l3)));
+ const bw=22,ig=4,gw=bw*2+ig,gap=22,Hh=130,top0=44,W=Math.max(320,keys.length*(gw+gap)+gap);
+ let sv=`<svg width="${W}" height="${top0+Hh+40}" role="img" aria-label="Litros por ${$('glbl').textContent} y piso"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
+ keys.forEach((k,i)=>{
+  const v=g.get(k),x=gap+i*(gw+gap),cx=x+gw/2,ns=gmode==='d'&&D.noService.includes(k)&&!v.l2&&!v.l3;
+  const tot=ns?'—':L(v.l2+v.l3)+' L',tw=Math.max(34,tot.length*7+12);
+  sv+=`<rect x="${cx-tw/2}" y="2" width="${tw}" height="18" rx="9" fill="#E3F2EE"/><text x="${cx}" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0F6E5C">${tot}</text>`;
+  if(ns)sv+=`<rect x="${x}" y="${top0}" width="${gw}" height="${Hh}" rx="5" fill="url(#hz)"/><text x="${cx}" y="${top0+Hh-6}" text-anchor="middle" font-size="10" font-weight="700" fill="#13202D">sin agua</text>`;
+  else for(const [val,xx,col] of [[v.l2,x,'#1D63C9'],[v.l3,x+bw+ig,'#C9661C']]){const h=Math.max(2,Math.max(0,val)/mx*Hh);sv+=`<rect x="${xx}" y="${top0+Hh-h}" width="${bw}" height="${h}" rx="3" fill="${col}"/><text x="${xx+bw/2}" y="${top0+Hh-h-4}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${L(val)}</text>`}
+  sv+=`<text x="${cx}" y="${top0+Hh+16}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>${WG[k]&&WG[k].some(w=>w.n>0)?`<text x="${cx}" y="${top0+Hh+30}" text-anchor="middle" font-size="10" font-weight="700" fill="#174F9F">lavado?</text>`:''}`;
+ });
+ $('chart').innerHTML=sv+'</svg>';
+ let T2=0,T3=0;const rows=[...keys].reverse().map(k=>{const v=g.get(k),ns=gmode==='d'&&D.noService.includes(k)&&!v.l2&&!v.l3;T2+=v.l2;T3+=v.l3;
+  return `<div class="tr"><span><b>${groupLabel(k)}</b></span><span class="c2">${ns?'—':L(v.l2)}</span><span class="c3">${ns?'—':L(v.l3)}</span><span class="ct">${ns?'sin agua':L(v.l2+v.l3)}</span></div>`}).join('');
+ const TT=T2+T3,p2=TT>0?Math.round(T2/TT*100):0;
+ $('gtab').innerHTML=`<div class="tr th"><span>${{d:'Día',w:'Semana',m:'Mes'}[gmode]}</span><span>2do (L)</span><span>3ro (L)</span><span>Ambos (L)</span></div>${rows}<div class="tr tt"><span>Total</span><span class="c2">${L(T2)}</span><span class="c3">${L(T3)}</span><span class="ct">${L(TT)}</span></div>`+(TT>0?`<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px"><div style="width:${p2}%;background:var(--b)"></div><div style="flex:1;background:var(--o)"></div></div><div class="sp small" style="margin-top:4px"><span><b class="c2">2do ${p2}%</b> del consumo</span><span><b class="c3">3ro ${100-p2}%</b></span></div>`:'');
+ renderHor();
+}
+function renderHor(){
  // horario: solo periodos cortos (≤12 h)
  const B=[['Madrugada','00–06',0,6],['Mañana','06–12',6,12],['Tarde','12–18',12,18],['Noche','18–24',18,24]].map(b=>({n:b[0],r:b[1],a:b[2],z:b[3],l:0}));
  let used=0;
