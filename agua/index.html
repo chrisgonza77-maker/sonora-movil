@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gota">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Gota · consumo de agua</title>
+<style>
+:root{--b:#1D63C9;--o:#C9661C;--ink:#13202D;--mut:#5A6878;--bg:#F3F6F9;--ln:#DDE4EB;--ok:#0B5E48;--okb:#E3F4EE;--wa:#8A4B00;--wab:#FDF0DC;--in:#174F9F;--inb:#E6EEFB;--er:#A4161A;--erb:#FBE4E4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,system-ui,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;position:sticky;top:0;z-index:5}
+.kick{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+h1{margin:2px 0 0;font-size:25px;font-weight:800}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:15px;font-weight:700}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{font-size:12px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:5px}
+input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+input.big{font-size:22px;font-weight:700;border-width:2px}
+.p2 input.big{border-color:var(--b)}.p3 input.big{border-color:var(--o)}
+.p2 label{color:var(--b)}.p3 label{color:var(--o)}
+.small{font-size:12px;color:var(--mut)}
+button{font:inherit;cursor:pointer}
+.btn{min-height:50px;border:0;border-radius:12px;background:var(--b);color:#fff;font-size:16px;font-weight:700;padding:10px 14px}
+.btn2{min-height:44px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;padding:8px 12px}
+.act{text-align:left;display:flex;flex-direction:column;gap:3px;min-height:60px}
+.act b{font-size:15px}.act span{font-size:12px;color:var(--mut);font-weight:400}
+.act.pri{background:var(--b);color:#fff;border:0}.act.pri span{color:#DCE8FA}
+.msg{font-size:13px;border-radius:10px;padding:10px 12px;background:var(--inb);color:var(--in)}
+.msg.ok{background:var(--okb);color:var(--ok)}.msg.er{background:var(--erb);color:var(--er)}.msg.wa{background:var(--wab);color:var(--wa)}
+.list .it{display:grid;grid-template-columns:1.3fr 1fr 1fr 30px;gap:6px;padding:9px 0;border-top:1px solid var(--ln);font-size:13px;align-items:center}
+.r{text-align:right}.c2{color:var(--b);font-weight:700}.c3{color:var(--o);font-weight:700}
+.x{border:0;background:none;color:var(--mut);font-size:18px;min-height:36px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px}
+.tile .n{font-size:28px;font-weight:800}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:36px;border:1px solid var(--ln);border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
+.seg button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.tag{align-self:flex-start;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.al{gap:5px}.al .t{font-size:15px;font-weight:700}.al .d{font-size:13px;color:var(--mut);line-height:1.4}
+.hb{display:grid;grid-template-columns:92px 1fr 56px;gap:8px;align-items:center;font-size:12px}
+.bar{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#0F8A6A}
+.chart{overflow-x:auto}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:9}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);min-width:64px;min-height:48px;justify-content:center}
+nav button.on{color:var(--b);font-weight:700}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;margin:2px}
+.view{display:flex;flex-direction:column;gap:12px}
+.hide{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px solid var(--ln);padding:4px;text-align:left}th{background:#E7EEF7}
+</style>
+</head>
+<body>
+<header><div class="kick">Gota · Agua de la casa</div><h1 id="ttl">Registrar lectura</h1></header>
+<main>
+
+<!-- REGISTRAR -->
+<section id="v-reg" class="view">
+ <div class="card">
+  <div class="sp"><h2>Nueva lectura</h2><span class="small" id="nowlbl"></span></div>
+  <label>Fecha y hora<input type="datetime-local" id="f-ts"></label>
+  <div class="row">
+   <div class="p2"><label>2do piso (m³)<input class="big" id="f-p2" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
+   <div class="p3"><label>3er piso (m³)<input class="big" id="f-p3" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
+  </div>
+  <label>Nota (opcional)<input id="f-nota" placeholder="Ej.: llenado tras corte"></label>
+  <button class="btn" id="b-save">Guardar lectura</button>
+  <div id="savemsg" class="msg hide"></div>
+ </div>
+ <div class="card">
+  <div class="sp"><h2>Día sin servicio de agua</h2></div>
+  <div class="row"><input type="date" id="f-ns"><button class="btn2" id="b-ns" style="flex:0 0 auto">Marcar</button></div>
+  <div class="small">Ese día no cuenta en el promedio, para no bajar tus resultados.</div>
+  <div id="nslist"></div>
+ </div>
+ <div class="card list"><div class="sp"><h2>Últimos registros</h2><span class="small">litros · lectura</span></div><div id="lst"></div></div>
+</section>
+
+<!-- GRAFICOS -->
+<section id="v-gra" class="view hide">
+ <div class="tiles" id="tiles"></div>
+ <div class="card">
+  <div class="sp"><h2>Litros por <span id="glbl">día</span></h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro</span></div>
+  <div class="chart" id="chart"></div>
+  <div class="seg" id="seg"><button data-g="d" class="on">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div>
+  <div class="small">Cada barra suma lo registrado hasta esa lectura. Las rayadas son días sin servicio.</div>
+ </div>
+ <div class="card"><h2>¿A qué hora se consume más?</h2><div id="hor"></div></div>
+</section>
+
+<!-- ALERTAS -->
+<section id="v-ale" class="view hide"><div id="ale" style="display:flex;flex-direction:column;gap:12px"></div></section>
+
+<!-- EXPORTAR -->
+<section id="v-exp" class="view hide">
+ <button class="btn2 act pri" id="b-xlsx"><b>Descargar Excel (.xlsx)</b><span>Hoja Registro con fórmulas y gráfico. Puedes seguir anotando ahí.</span></button>
+ <button class="btn2 act" id="b-csv"><b>Exportar CSV</b><span>Para Google Sheets u otra app.</span></button>
+ <button class="btn2 act" id="b-json"><b>Copia de respaldo</b><span>Guarda todos tus datos en un archivo. Hazlo cada semana.</span></button>
+ <label class="btn2 act" style="color:var(--ink)"><b>Importar (Excel, CSV o respaldo)</b><span>Carga lecturas anotadas a mano. Reemplaza las que tengan la misma fecha y hora.</span><input type="file" id="f-imp" accept=".xlsx,.csv,.json" class="hide"></label>
+ <div id="expmsg" class="msg hide"></div>
+ <div class="card">
+  <h2>Personas por piso</h2>
+  <div class="row"><label>2do piso<input id="f-n2" inputmode="numeric"></label><label>3er piso<input id="f-n3" inputmode="numeric"></label></div>
+  <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w3" style="width:20px;height:20px"> En el 3er piso todos trabajan fuera</label>
+  <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
+ </div>
+ <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
+ <div class="small" style="text-align:center">Gota v1 · tus datos se guardan solo en este celular</div>
+</section>
+</main>
+
+<nav>
+ <button data-v="reg" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
+ <button data-v="gra"><svg viewBox="0 0 24 24"><path d="M5 19V10M12 19V5M19 19v-7"/></svg>Gráficos</button>
+ <button data-v="ale"><svg viewBox="0 0 24 24"><path d="M12 4l8 15H4zM12 10v4M12 16.5v.5"/></svg>Alertas</button>
+ <button data-v="exp"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar</button>
+</nav>
+
+<script src="jszip.min.js"></script>
+<script>
+'use strict';
+const KEY='gota-v1';
+const $=id=>document.getElementById(id);
+const SEED={readings:[],noService:[],people:{p2:0,p3:0},workOut:{p2:false,p3:false}};
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!Array.isArray(D.readings))D=JSON.parse(JSON.stringify(SEED));
+D.workOut=D.workOut||{p2:false,p3:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('No se pudo guardar en el celular: '+e.message)}};
+save();
+
+// ---------- utilidades ----------
+const pad=n=>String(n).padStart(2,'0');
+const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parseTs=s=>{const [a,b]=s.split('T');const [y,m,d]=a.split('-').map(Number);const [h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtD=s=>{const d=parseTs(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtDay=k=>{const [y,m,d]=k.split('-');return `${d}/${m}`};
+const num=v=>{if(v===''||v==null)return NaN;return Number(String(v).replace(',','.').trim())};
+const L=n=>Math.round(n).toLocaleString('es-PE');
+const H=3600e3;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sorted=()=>[...D.readings].sort((a,b)=>parseTs(a.ts)-parseTs(b.ts));
+
+// periodos entre lecturas consecutivas
+function periods(){
+ const r=sorted(),out=[];
+ for(let i=1;i<r.length;i++){
+  const a=r[i-1],b=r[i],t0=parseTs(a.ts),t1=parseTs(b.ts);
+  out.push({a,b,t0,t1,h:(t1-t0)/H,l2:Math.round((b.p2-a.p2)*1000),l3:Math.round((b.p3-a.p3)*1000)});
+ }
+ return out;
+}
+// horas sin servicio dentro de [t0,t1]
+function nsHours(t0,t1){
+ let h=0;for(const k of D.noService){const d0=parseTs(k+'T00:00'),d1=new Date(d0.getTime()+24*H);const o=Math.min(t1,d1)-Math.max(t0,d0);if(o>0)h+=o/H}
+ return h;
+}
+function stats(){
+ const r=sorted();if(r.length<2)return null;
+ const t0=parseTs(r[0].ts),t1=parseTs(r[r.length-1].ts);
+ const hrs=(t1-t0)/H,ns=nsHours(t0,t1),days=(hrs-ns)/24;
+ const l2=Math.round((r[r.length-1].p2-r[0].p2)*1000),l3=Math.round((r[r.length-1].p3-r[0].p3)*1000);
+ return {t0,t1,hrs,ns,days,l2,l3,a2:days>0?l2/days:NaN,a3:days>0?l3/days:NaN,span:hrs/24};
+}
+
+// ---------- navegación ----------
+const TT={reg:'Registrar lectura',gra:'Gráficos',ale:'Alertas y sugerencias',exp:'Exportar e importar'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));
+ $('ttl').textContent=TT[v];window.scrollTo(0,0);render();
+}
+
+// ---------- registrar ----------
+function resetForm(){$('f-ts').value=toLocal(new Date());$('f-p2').value='';$('f-p3').value='';$('f-nota').value='';$('nowlbl').textContent='Ahora · puedes cambiarla'}
+$('b-save').onclick=()=>{
+ const ts=$('f-ts').value,p2=num($('f-p2').value),p3=num($('f-p3').value),nota=$('f-nota').value.trim();
+ const m=$('savemsg');m.className='msg er';
+ if(!ts){m.textContent='Falta la fecha y hora.';return}
+ if(!(p2>0)||!(p3>0)){m.textContent='Escribe lo que marca cada medidor, por ejemplo 458.43.';return}
+ const t=parseTs(ts);const r=sorted();
+ const prev=[...r].reverse().find(x=>parseTs(x.ts)<t), next=r.find(x=>parseTs(x.ts)>t);
+ if((prev&&(p2<prev.p2||p3<prev.p3))||(next&&(p2>next.p2||p3>next.p3))){
+  if(!confirm('Esta lectura no cuadra: el medidor solo puede subir con el tiempo. ¿Revisaste los números y la hora? Pulsa Aceptar para guardarla igual.'))return}
+ const same=D.readings.findIndex(x=>x.ts===ts);
+ const rec={ts,p2,p3,nota};if(same>=0)D.readings[same]=rec;else D.readings.push(rec);save();
+ let txt='Guardado.';
+ if(prev){const l2=Math.round((p2-prev.p2)*1000),l3=Math.round((p3-prev.p3)*1000);txt=`Guardado. Desde ${fmtD(prev.ts)}: +${L(l2)} L en el 2do y +${L(l3)} L en el 3ro.`;m.className='msg ok'}
+ m.textContent=txt;resetForm();render();
+};
+$('b-ns').onclick=()=>{const v=$('f-ns').value;if(!v)return;if(!D.noService.includes(v))D.noService.push(v);D.noService.sort();save();$('f-ns').value='';render()};
+function delNS(k){D.noService=D.noService.filter(x=>x!==k);save();render()}
+function delR(ts){if(!confirm('¿Borrar la lectura del '+fmtD(ts)+'?'))return;D.readings=D.readings.filter(x=>x.ts!==ts);save();render()}
+
+function renderReg(){
+ const r=sorted(),out=[];
+ for(let i=r.length-1;i>=0&&out.length<12;i--){
+  const x=r[i],p=r[i-1];
+  const a=p?`${L((x.p2-p.p2)*1000)} L`:'inicio',b=p?`${L((x.p3-p.p3)*1000)} L`:'inicio';
+  out.push(`<div class="it"><div><b>${fmtD(x.ts)}</b><div class="small">${esc(x.nota)||'&nbsp;'}</div></div><div class="r"><div class="c2">${a}</div><div class="small">${x.p2.toFixed(2)}</div></div><div class="r"><div class="c3">${b}</div><div class="small">${x.p3.toFixed(2)}</div></div><button class="x" aria-label="Borrar lectura del ${fmtD(x.ts)}" onclick="delR('${x.ts}')">×</button></div>`);
+ }
+ $('lst').innerHTML=out.join('')||'<div class="small">Aún no hay lecturas. Si ya tienes tu Excel, ve a Exportar › Importar.</div>';
+ $('nslist').innerHTML=D.noService.map(k=>`<span class="chip">${fmtDay(k)}/${k.slice(0,4)}<button class="x" style="min-height:28px" aria-label="Quitar ${k}" onclick="delNS('${k}')">×</button></span>`).join('');
+}
+
+// ---------- gráficos ----------
+let gmode='d';
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));renderGra()});
+function groupKey(d){
+ if(gmode==='m')return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+ if(gmode==='w'){const x=new Date(d);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return dayKey(x)}
+ return dayKey(d);
+}
+function groupLabel(k){if(gmode==='m'){const [y,m]=k.split('-');return `${m}/${y.slice(2)}`}if(gmode==='w')return 'sem '+fmtDay(k);return fmtDay(k)}
+function renderGra(){
+ const s=stats();
+ const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L por persona al día${w?' · trabajan fuera':''}`:'';
+ $('tiles').innerHTML=s?`<div class="tile"><div class="small"><b>2do piso</b></div><div class="n c2">${isFinite(s.a2)?L(s.a2):'—'}</div><div class="small">L/día · ${per(s.a2,D.people.p2,D.workOut.p2)}</div></div><div class="tile"><div class="small"><b>3er piso</b></div><div class="n c3">${isFinite(s.a3)?L(s.a3):'—'}</div><div class="small">L/día · ${per(s.a3,D.people.p3,D.workOut.p3)}</div></div><div class="small" style="grid-column:1/3">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
+ $('glbl').textContent={d:'día',w:'semana',m:'mes'}[gmode];
+ // barras
+ const g=new Map();
+ for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
+ if(gmode==='d')for(const k of D.noService)if(!g.has(k)){const s0=sorted();if(s0.length&&k>=dayKey(parseTs(s0[0].ts))&&k<=dayKey(parseTs(s0[s0.length-1].ts)))g.set(k,{l2:0,l3:0})}
+ const keys=[...g.keys()].sort();
+ if(!keys.length){$('chart').innerHTML='<div class="small">Sin datos aún.</div>'}
+ else{
+  const mx=Math.max(1,...keys.map(k=>g.get(k).l2+g.get(k).l3));
+  const bw=44,gap=14,Hh=150,W=Math.max(300,keys.length*(bw+gap)+gap);
+  let sv=`<svg width="${W}" height="${Hh+48}" role="img" aria-label="Litros por ${$('glbl').textContent}"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
+  keys.forEach((k,i)=>{
+   const v=g.get(k),x=gap+i*(bw+gap),h2=v.l2/mx*Hh,h3=v.l3/mx*Hh,ns=gmode==='d'&&D.noService.includes(k);
+   if(ns)sv+=`<rect x="${x}" y="18" width="${bw}" height="${Hh}" rx="5" fill="url(#hz)"/>`;
+   sv+=`<rect x="${x}" y="${18+Hh-h2}" width="${bw}" height="${h2}" fill="#1D63C9"/><rect x="${x}" y="${18+Hh-h2-h3}" width="${bw}" height="${h3}" fill="#C9661C"/>`;
+   sv+=`<text x="${x+bw/2}" y="${12+Hh-h2-h3}" text-anchor="middle" font-size="11" font-weight="700" fill="#13202D">${ns?'sin agua':L(v.l2+v.l3)}</text><text x="${x+bw/2}" y="${Hh+36}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>`;
+  });
+  $('chart').innerHTML=sv+'</svg>';
+ }
+ // horario: solo periodos cortos (≤12 h)
+ const B=[['Madrugada','00–06',0,6],['Mañana','06–12',6,12],['Tarde','12–18',12,18],['Noche','18–24',18,24]].map(b=>({n:b[0],r:b[1],a:b[2],z:b[3],l:0}));
+ let used=0;
+ for(const p of periods()){
+  if(p.h<=0||p.h>12||nsHours(p.t0,p.t1)>0)continue;used++;
+  const tot=p.l2+p.l3,steps=Math.max(1,Math.round(p.h*4));
+  for(let i=0;i<steps;i++){const t=new Date(p.t0.getTime()+(i+.5)*p.h*H/steps);const hh=t.getHours();B.find(b=>hh>=b.a&&hh<b.z).l+=tot/steps}
+ }
+ const bm=Math.max(1,...B.map(b=>b.l)),top=B.reduce((a,b)=>b.l>a.l?b:a);
+ $('hor').innerHTML=used?B.map(b=>`<div class="hb"><div><b>${b.n}</b><div class="small">${b.r} h</div></div><div class="bar"><i style="width:${Math.max(1,b.l/bm*100)}%;${b===top?'':'background:#7FBFAE'}"></i></div><div class="r"><b>${L(b.l)} L</b></div></div>`).join('')+`<div class="msg ok">Mayor consumo: <b>${top.n.toLowerCase()}</b>. Calculado con ${used} periodo(s) de 12 h o menos. Con 2 lecturas al día (07:00 y 21:00) sale más preciso.</div>`:'<div class="small">Para ver horarios registra al menos 2 lecturas en el mismo día (por ejemplo 07:00 y 21:00).</div>';
+}
+
+// ---------- alertas ----------
+const TAG={ok:['var(--ok)','var(--okb)'],wa:['var(--wa)','var(--wab)'],in:['var(--in)','var(--inb)'],er:['var(--er)','var(--erb)'],mu:['var(--mut)','#EDF1F5']};
+const card=(k,tag,t,d)=>`<section class="card al"><span class="tag" style="color:${TAG[k][0]};background:${TAG[k][1]}">${tag}</span><div class="t">${t}</div><div class="d">${d}</div></section>`;
+function renderAle(){
+ const r=sorted(),P=periods(),s=stats(),out=[];
+ const last=r[r.length-1];
+ if(last){const ago=(Date.now()-parseTs(last.ts))/H;if(ago>30)out.push(card('in','Recordatorio','Toca registrar',`La última lectura es del ${fmtD(last.ts)}. Anota hoy a las 07:00 para tener días completos.`))}
+ for(const p of P)if(p.l2<0||p.l3<0)out.push(card('er','Error','Lectura menor que la anterior',`${fmtD(p.b.ts)}: el medidor no puede bajar. Revisa ese registro.`));
+ const lp=P[P.length-1];
+ if(lp&&nsHours(lp.t0,lp.t1)>0){
+  const okk=lp.l2<=40&&lp.l3<=40;
+  out.push(card(okk?'ok':'wa',(okk?'OK · ':'Revisar · ')+fmtD(lp.b.ts),okk?'Llenado tras el corte, dentro del margen':'Llenado tras el corte mayor a lo normal',`2do piso +${L(lp.l2)} L y 3er piso +${L(lp.l3)} L. Lo normal es hasta unos 40 L por departamento (3 inodoros + tuberías), y el medidor debe detenerse en 3 a 5 minutos.${okk?'':' Si siguió girando, revisa la terma o haz la prueba de la estrella negra.'}`));
+ }
+ for(const p of P){
+  if(p.h<6||nsHours(p.t0,p.t1)>0)continue;
+  let night=0;const st=Math.round(p.h*4);for(let i=0;i<st;i++){const hh=new Date(p.t0.getTime()+(i+.5)*p.h*H/st).getHours();if(hh>=22||hh<6)night++}
+  if(night/st<.6)continue;
+  for(const [f,l,lab] of [['2do',p.l2],['3er',p.l3]])if(l>=20)out.push(card('wa','Revisar',`Consumo de noche en el ${f} piso`,`${fmtD(p.a.ts)} → ${fmtD(p.b.ts)}: ${L(l)} L en ${Math.round(p.h)} h. Puede ser un uso puntual. Si se repite 3 noches, haz la prueba de la estrella negra.`));
+ }
+ if(s&&isFinite(s.a2)&&isFinite(s.a3)&&D.people.p2>0&&D.people.p3>0){
+  const q2=s.a2/D.people.p2,q3=s.a3/D.people.p3,hi=q2>=q3?['2do',q2,'3er',q3]:['3er',q3,'2do',q2];
+  if(hi[3]>0&&hi[1]/hi[3]>=2){const wo=(hi[2]==='3er'?D.workOut.p3:D.workOut.p2);out.push(card('in','Comparación',`El ${hi[0]} piso gasta ${(hi[1]/hi[3]).toFixed(1)} veces más por persona`,`${L(hi[1])} L frente a ${L(hi[3])} L por persona al día.${wo?` En el ${hi[2]} piso todos trabajan fuera, así que es normal que gasten menos en casa.`:''}`))}
+ }
+ if(s&&s.days>=3){
+  const g=new Map();for(const p of P){const k=dayKey(p.t1);g.set(k,(g.get(k)||0)+p.l2+p.l3)}
+  const avg=(s.l2+s.l3)/s.days;for(const [k,v] of g)if(v>avg*1.5&&v>100)out.push(card('in','Día alto',`El ${fmtDay(k)} se consumió más de lo normal`,`${L(v)} L frente a un promedio de ${L(avg)} L/día. ¿Lavado de ropa, limpieza o visitas?`));
+ }
+ out.push(card('in','Sugerencia','Prueba de fuga una vez al mes','Con todos los caños cerrados, mira 2 minutos la estrella negra y la aguja x0.0001 de cada medidor. Si se mueven, hay una fuga en ese piso.'));
+ for(const k of D.noService)out.push(card('mu','Día sin servicio',`${fmtDay(k)} marcado sin agua`,'No cuenta para el promedio por día.'));
+ if(s&&s.span<7)out.push(card('mu','Pocos datos','El promedio aún es aproximado',`Llevas ${s.span.toFixed(1)} días de registro. Con 1 o 2 semanas las sugerencias son confiables.`));
+ $('ale').innerHTML=out.join('');
+}
+
+// ---------- exportar ----------
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+function msg(t,k){const m=$('expmsg');m.className='msg '+(k||'ok');m.textContent=t}
+$('b-csv').onclick=()=>{
+ const r=sorted();let c='Fecha;Hora;2do piso (m3);3er piso (m3);Litros 2do;Litros 3ro;Nota\n';
+ r.forEach((x,i)=>{const d=parseTs(x.ts),p=r[i-1];c+=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()};${pad(d.getHours())}:${pad(d.getMinutes())};${x.p2.toFixed(2)};${x.p3.toFixed(2)};${p?Math.round((x.p2-p.p2)*1000):''};${p?Math.round((x.p3-p.p3)*1000):''};"${(x.nota||'').replace(/"/g,'""')}"\n`});
+ download(`Gota_lecturas_${stamp()}.csv`,new Blob(['\ufeff'+c],{type:'text/csv'}));msg('CSV descargado.');
+};
+$('b-json').onclick=()=>{download(`Gota_respaldo_${stamp()}.json`,new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));msg('Respaldo descargado. Guárdalo en Archivos o en tu Drive.')};
+const serial=d=>(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5;
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('b-xlsx').onclick=async()=>{
+ try{
+  const buf=await (await fetch('plantilla.xlsx')).arrayBuffer();const z=await JSZip.loadAsync(buf);
+  let sh=await z.file('xl/worksheets/sheet1.xml').async('string');
+  const r=sorted(),s=stats();let rows='';
+  r.forEach((x,i)=>{
+   const n=9+i,d=parseTs(x.ts),p=r[i-1];
+   const dv=serial(d),tv=(d.getHours()*60+d.getMinutes())/1440;
+   rows+=`<row r="${n}"><c r="A${n}" s="12"><v>${dv}</v></c><c r="B${n}" s="13"><v>${tv}</v></c><c r="C${n}" s="14"><v>${x.p2}</v></c><c r="D${n}" s="14"><v>${x.p3}</v></c>`;
+   if(!p)rows+=`<c r="E${n}" s="15" t="inlineStr"><is><t>inicio</t></is></c><c r="F${n}" s="15" t="inlineStr"><is><t>inicio</t></is></c><c r="G${n}" s="16" t="inlineStr"><is><t>inicio</t></is></c>`;
+   else{const l2=Math.round((x.p2-p.p2)*1000),l3=Math.round((x.p3-p.p3)*1000);
+    rows+=`<c r="E${n}" s="15"><f>IF(OR(C${n}="",C${n-1}=""),"",ROUND((C${n}-C${n-1})*1000,0))</f><v>${l2}</v></c><c r="F${n}" s="15"><f>IF(OR(D${n}="",D${n-1}=""),"",ROUND((D${n}-D${n-1})*1000,0))</f><v>${l3}</v></c><c r="G${n}" s="16"><f>IF(COUNT(E${n}:F${n})&lt;2,"",E${n}+F${n})</f><v>${l2+l3}</v></c>`}
+   rows+=x.nota?`<c r="H${n}" s="17" t="inlineStr"><is><t>${xe(x.nota)}</t></is></c>`:`<c r="H${n}" s="17"/>`;
+   if(p)rows+=`<c r="J${n}" s="18" t="str"><f>TEXT(A${n},"dd/mm")&amp;" "&amp;TEXT(B${n},"hh:mm")</f><v>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</v></c>`;
+   rows+='</row>';
+  });
+  sh=sh.replace(/<row r="9">[\s\S]*<\/sheetData>/,rows+'</sheetData>');
+  const nsd=s?s.ns/24:0;
+  sh=sh.replace(/<c r="I7" s="10" t="n"><v>0<\/v><\/c>/,`<c r="I7" s="10" t="n"><v>${+nsd.toFixed(3)}</v></c>`);
+  const setV=(ref,v)=>{sh=sh.replace(new RegExp(`(<c r="${ref}"[^>]*>(?:<f>[^<]*</f>))<v></v>`),`$1<v>${v}</v>`)};
+  if(s){setV('E7',s.l2);setV('F7',s.l3);setV('G7',s.l2+s.l3);if(s.days>0){setV('E8',s.a2);setV('F8',s.a3);setV('G8',(s.l2+s.l3)/s.days)}}
+  const last=Math.max(10,8+r.length);
+  sh=sh.replace(/<dimension ref="[^"]*"\/>/,`<dimension ref="A1:J${last}"/>`);
+  z.file('xl/worksheets/sheet1.xml',sh);
+  let ch=await z.file('xl/charts/chart1.xml').async('string');
+  ch=ch.replace(/'Registro'!\$([EFJ])\$10<\/f>/g,`'Registro'!$$$1$$10:$$$1$$${last}</f>`);
+  z.file('xl/charts/chart1.xml',ch);
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  download(`Gota_Registro_Agua_${stamp()}.xlsx`,blob);msg('Excel descargado. En el iPhone queda en Archivos › Descargas.');
+ }catch(e){msg('No se pudo crear el Excel: '+e.message,'er')}
+};
+// importar
+$('f-imp').onchange=async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{
+  let add=[];
+  if(f.name.toLowerCase().endsWith('.json')){const j=JSON.parse(await f.text());if(!Array.isArray(j.readings))throw Error('no es un respaldo de Gota');if(!confirm('¿Reemplazar todos los datos por los del respaldo?'))return;D=j;D.workOut=D.workOut||{p2:false,p3:false};save();render();msg(`Respaldo cargado: ${D.readings.length} lecturas.`);return}
+  if(f.name.toLowerCase().endsWith('.csv')){
+   for(const line of (await f.text()).replace(/^\ufeff/,'').split(/\r?\n/).slice(1)){const c=line.split(/[;,\t]/);if(c.length<4)continue;const [d,m,y]=c[0].split('/').map(Number);const [h,mi]=(c[1]||'0:0').split(':').map(Number);if(!y)continue;add.push({ts:`${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(mi)}`,p2:num(c[2]),p3:num(c[3]),nota:(c[6]||'').replace(/^"|"$/g,'')})}
+  }else{
+   const z=await JSZip.loadAsync(await f.arrayBuffer());const sh=await z.file('xl/worksheets/sheet1.xml').async('string');
+   let ss=[];const sf=z.file('xl/sharedStrings.xml');if(sf){const x=new DOMParser().parseFromString(await sf.async('string'),'application/xml');ss=[...x.getElementsByTagName('si')].map(si=>si.textContent)}
+   const doc=new DOMParser().parseFromString(sh,'application/xml');
+   for(const row of doc.getElementsByTagName('row')){
+    const n=+row.getAttribute('r');if(n<9)continue;const v={};
+    for(const c of row.getElementsByTagName('c')){const col=c.getAttribute('r').replace(/\d+/g,''),t=c.getAttribute('t'),vv=c.getElementsByTagName('v')[0];
+     v[col]=t==='s'&&vv?ss[+vv.textContent]:t==='inlineStr'?c.textContent:vv?vv.textContent:''}
+    const A=+v.A,B=+v.B||0,p2=num(v.C),p3=num(v.D);if(!(A>30000)||!(p2>0)||!(p3>0))continue;
+    const ms=Date.UTC(1899,11,30)+A*864e5,dd=new Date(ms);const mins=Math.round(B*1440);
+    add.push({ts:`${dd.getUTCFullYear()}-${pad(dd.getUTCMonth()+1)}-${pad(dd.getUTCDate())}T${pad(Math.floor(mins/60))}:${pad(mins%60)}`,p2,p3,nota:isNaN(+v.H)?(v.H||''):''});
+   }
+  }
+  add=add.filter(x=>x.p2>0&&x.p3>0);if(!add.length)throw Error('no encontré lecturas (fecha, hora, 2do, 3ro)');
+  for(const x of add){const i=D.readings.findIndex(y=>y.ts===x.ts);if(i>=0)D.readings[i]=x;else D.readings.push(x)}
+  save();render();msg(`Importadas ${add.length} lecturas.`);
+ }catch(e){msg('No se pudo importar: '+e.message,'er')}
+};
+for(const [id,k] of [['f-n2','p2'],['f-n3','p3']]){$(id).value=D.people[k];$(id).onchange=()=>{D.people[k]=Math.max(0,parseInt($(id).value)||0);save();render()}}
+for(const [id,k] of [['f-w2','p2'],['f-w3','p3']]){$(id).checked=!!D.workOut[k];$(id).onchange=()=>{D.workOut[k]=$(id).checked;save();render()}}
+
+function render(){renderReg();renderGra();renderAle()}
+resetForm();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
