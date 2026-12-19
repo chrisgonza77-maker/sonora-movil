@@ -68,7 +68,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
 <section id="v-reg" class="view">
  <div class="card">
   <div class="sp"><h2>Nueva lectura</h2><span class="small" id="nowlbl"></span></div>
-  <label>Fecha y hora<input type="datetime-local" id="f-ts"></label>
+  <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">Fecha y hora<input type="datetime-local" id="f-ts"></label><button class="btn2" id="b-now" style="flex:0 0 auto">Ahora</button></div>
   <div class="row">
    <div class="p2"><label>2do piso (m³)<input class="big" id="f-p2" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
    <div class="p3"><label>3er piso (m³)<input class="big" id="f-p3" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
@@ -115,7 +115,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
  </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1.1 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.2 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
@@ -184,7 +184,14 @@ function show(v){
 }
 
 // ---------- registrar ----------
-function resetForm(){$('f-ts').value=toLocal(new Date());$('f-p2').value='';$('f-p3').value='';$('f-nota').value='';$('nowlbl').textContent='Ahora · puedes cambiarla'}
+let tsTouched=false;
+function setNow(){$('f-ts').value=toLocal(new Date());tsTouched=false}
+function resetForm(){tsTouched=false;$('f-ts').value=toLocal(new Date());$('f-p2').value='';$('f-p3').value='';$('f-nota').value='';$('nowlbl').textContent='Ahora · puedes cambiarla'}
+$('b-now').onclick=setNow;
+$('f-ts').addEventListener('input',()=>{tsTouched=true});
+// al volver a la app, actualiza la hora si no la cambiaste a mano
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!tsTouched)setNow()});
+setInterval(()=>{if(!document.hidden&&!tsTouched&&document.activeElement!==$('f-ts'))setNow()},60000);
 $('b-save').onclick=()=>{
  const ts=$('f-ts').value,p2=num($('f-p2').value),p3=num($('f-p3').value),nota=$('f-nota').value.trim();
  const m=$('savemsg');m.className='msg er';
