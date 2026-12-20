@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Micrófono">
+<meta name="theme-color" content="#0f0f14">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>🎤 Micrófono · Sonora</title>
+<style>
+  :root { --bg:#0f0f14; --card:#1a1a22; --line:#2c2c36; --tx:#ececf1; --mu:#9a9aa8; --on:#1fd1a0; --off:#3a3a46; --red:#ff5b5b; --amb:#f2c060; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font: 16px -apple-system, system-ui, Segoe UI, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px); gap: 16px; user-select: none; -webkit-user-select: none; }
+  h1 { font-size: 18px; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .name { font-size: 26px; font-weight: 700; background: none; border: 0; color: var(--tx); text-align: center; width: 100%; outline: none; }
+  .st { font-size: 14px; color: var(--mu); text-align: center; min-height: 20px; }
+  .st.ok { color: var(--on); } .st.bad { color: var(--red); } .st.amb { color: var(--amb); }
+  #big { width: min(72vw, 300px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--off); color: #fff; font-size: 22px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 40px #0008; transition: background .15s, transform .08s; position: relative; }
+  #big:active { transform: scale(.97); }
+  #big .ic { font-size: 64px; line-height: 1; }
+  #big.on { background: var(--on); color: #05261c; box-shadow: 0 0 0 10px rgba(31,209,160,.18), 0 10px 40px #0008; }
+  #big:disabled { opacity: .45; }
+  .meter { width: min(80vw, 320px); height: 14px; border-radius: 8px; background: var(--card); overflow: hidden; border: 1px solid var(--line); }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #1fd1a0, #f2c060 75%, #ff5b5b); transition: width .06s; }
+  .other { font-size: 14px; color: var(--amb); min-height: 20px; text-align: center; }
+  .card { width: min(92vw, 380px); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; color: var(--mu); line-height: 1.45; }
+  .card b { color: var(--tx); }
+  .btn { width: min(92vw, 380px); padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--tx); font-size: 16px; font-weight: 600; }
+  .btn.pri { background: var(--on); color: #05261c; border-color: var(--on); }
+  .hidden { display: none !important; }
+  .tip { font-size: 12.5px; color: var(--mu); text-align: center; max-width: 340px; }
+</style>
+</head>
+<body>
+  <h1>🎤 Micrófono <span style="color:var(--mu);font-weight:400">· Sonora</span></h1>
+  <input id="name" class="name" maxlength="20" aria-label="Nombre del micrófono">
+  <div id="st" class="st">Preparando…</div>
+
+  <div id="start" class="card">
+    Toca <b>Conectar</b> y permite el micrófono. La primera vez, iPhone te preguntará si Sonora puede usarlo.
+    <br><br>Deja la pantalla encendida mientras hablas: si se bloquea, el micro se corta.
+  </div>
+  <button id="go" class="btn pri">Conectar con Sonora</button>
+
+  <button id="big" class="hidden" disabled><span class="ic">🎤</span><span id="bigt">Prender</span></button>
+  <div id="meterW" class="meter hidden"><i id="meter"></i></div>
+  <div id="other" class="other"></div>
+  <div id="tip" class="tip hidden">Habla a un palmo del celular y lejos de los parlantes (mejor detrás o al costado), así no hace pitido.</div>
+  <div id="noRoom" class="card hidden">Abre esta página escaneando el <b>código QR</b> que muestra Sonora en la laptop (🎤 Micrófonos).</div>
+
+<script src="peerjs.min.js"></script>
+<script>
+const P = new URLSearchParams(location.search);
+const ROOM = P.get('s') || localStorage.getItem('mic.room') || '';
+const SLOT = P.get('n') || localStorage.getItem('mic.slot') || '1';
+if (P.get('s')) { localStorage.setItem('mic.room', ROOM); localStorage.setItem('mic.slot', SLOT); }
+const $ = id => document.getElementById(id);
+const nameEl = $('name');
+nameEl.value = localStorage.getItem('mic.name.' + SLOT) || P.get('name') || (SLOT === '1' ? 'Papá' : 'Micro ' + SLOT);
+nameEl.addEventListener('change', () => { localStorage.setItem('mic.name.' + SLOT, nameEl.value.trim() || 'Micro'); send({ t: 'state' }); });
+const st = (txt, cls) => { $('st').textContent = txt; $('st').className = 'st ' + (cls || ''); };
+let peer = null, conn = null, call = null, stream = null, on = false, wake = null, retry = 0, actx = null, an = null;
+
+function send(extra) { if (conn && conn.open) conn.send(Object.assign({ slot: SLOT, name: nameEl.value.trim() || 'Micro', on }, extra || {})); }
+function setOn(v) {
+  on = !!v; if (stream) stream.getAudioTracks().forEach(t => t.enabled = on);
+  $('big').classList.toggle('on', on); $('bigt').textContent = on ? 'Apagar' : 'Prender';
+  send({ t: 'state' });
+}
+async function keepAwake() { try { if ('wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (_) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (!conn || !conn.open) connect(); } });
+
+function meter() {
+  const buf = new Uint8Array(an.fftSize);
+  const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) { const d = Math.abs(v - 128); if (d > m) m = d; } $('meter').style.width = (on ? Math.min(100, m / 128 * 160) : 0) + '%'; requestAnimationFrame(tick); };
+  tick();
+}
+
+async function connect() {
+  if (!ROOM) return;
+  st('Conectando con Sonora…');
+  try { if (peer) peer.destroy(); } catch (_) {}
+  peer = new Peer();
+  peer.on('open', () => {
+    conn = peer.connect(ROOM, { reliable: true, metadata: { slot: SLOT } });
+    conn.on('open', () => {
+      retry = 0; st('✓ Conectado a Sonora', 'ok'); send({ t: 'hello' });
+      call = peer.call(ROOM, stream, { metadata: { slot: SLOT, name: nameEl.value } });
+      $('big').disabled = false;
+    });
+    conn.on('data', d => {
+      if (!d) return;
+      if (d.t === 'ping') conn.send({ t: 'pong', id: d.id });
+      if (d.t === 'set') setOn(d.on);
+      if (d.t === 'others') $('other').textContent = d.list && d.list.length ? '🔴 También prendido: ' + d.list.join(', ') : '';
+      if (d.t === 'warn') { st(d.msg, 'amb'); setTimeout(() => st('✓ Conectado a Sonora', 'ok'), 4000); }
+    });
+    conn.on('close', lost);
+  });
+  peer.on('error', e => { st(e && e.type === 'peer-unavailable' ? 'Sonora no está escuchando. Abre 🎤 Micrófonos en la laptop.' : 'No se pudo conectar: ' + (e && e.type || e), 'bad'); lost(); });
+  peer.on('disconnected', lost);
+}
+function lost() {
+  $('big').disabled = true; if (on) setOn(false);
+  if (retry++ < 30) setTimeout(connect, Math.min(10000, 1500 + retry * 800));
+}
+
+$('go').onclick = async () => {
+  if (!ROOM) { $('noRoom').classList.remove('hidden'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  } catch (e) { st('No hay permiso para el micrófono. Revísalo en Ajustes → Safari → Micrófono.', 'bad'); return; }
+  stream.getAudioTracks().forEach(t => t.enabled = false);
+  actx = new (window.AudioContext || window.webkitAudioContext)(); an = actx.createAnalyser(); an.fftSize = 512; actx.createMediaStreamSource(stream).connect(an); meter();
+  $('start').classList.add('hidden'); $('go').classList.add('hidden');
+  ['big', 'meterW', 'tip'].forEach(id => $(id).classList.remove('hidden'));
+  keepAwake(); connect();
+};
+$('big').onclick = () => { setOn(!on); keepAwake(); if (actx && actx.state !== 'running') actx.resume(); };
+if (!ROOM) { $('noRoom').classList.remove('hidden'); $('go').classList.add('hidden'); $('start').classList.add('hidden'); st(''); }
+else st('Micro ' + SLOT + ' · listo para conectar');
+</script>
+</body>
+</html>
