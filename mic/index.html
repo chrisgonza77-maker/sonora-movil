@@ -17,6 +17,9 @@
   body { display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px); gap: 16px; user-select: none; -webkit-user-select: none; }
   h1 { font-size: 18px; margin: 0; display: flex; gap: 8px; align-items: center; }
   .name { font-size: 26px; font-weight: 700; background: none; border: 0; color: var(--tx); text-align: center; width: 100%; outline: none; }
+  .hint { text-align: center; font-size: 17px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: #1a1a22; border: 1px solid var(--line); }
+  .hint.ok { color: #6fe3bf; border-color: #1fd1a0; background: #0f2f26; } .hint.far { color: #f2c060; border-color: #f2c060; background: #2e2610; } .hint.cal { color: #c8b0ff; border-color: #a07cff; background: #221a38; }
+  .mbh { font-size: 12px; font-weight: 700; margin-left: 4px; } .mbh.ok { color: #6fe3bf; } .mbh.far { color: #f2c060; }
   .st { font-size: 14px; color: var(--mu); text-align: center; min-height: 20px; }
   .st.ok { color: var(--on); } .st.bad { color: var(--red); } .st.amb { color: var(--amb); }
   #big { width: min(72vw, 300px); aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--off); color: #fff; font-size: 22px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 40px #0008; transition: background .15s, transform .08s; position: relative; }
@@ -78,13 +81,14 @@
 
   <button id="big" class="hidden" disabled><span class="ic">🎤</span><span id="bigt">Prender</span></button>
   <div id="meterW" class="meter hidden"><i id="meter"></i></div>
+  <div id="hint" class="hint hidden"></div>
   <div id="other" class="other"></div>
   <div id="tip" class="tip hidden">Habla a un palmo del celular y lejos de los parlantes (mejor detrás o al costado), así no hace pitido.</div>
   <div id="noRoom" class="card hidden">Abre esta página escaneando el <b>código QR</b> que muestra Sonora en la laptop (🎤 Micrófonos).</div>
 
 
   <div id="ctl" class="hidden">
-    <div id="micbar" class="micbar"><span class="dot"></span><b id="micbarT">🎤 Micro: apagado</b><button id="micbarB">Prender</button></div>
+    <div id="micbar" class="micbar"><span class="dot"></span><b id="micbarT">🎤 Micro: apagado</b><span id="mbHint" class="mbh"></span><button id="micbarB">Prender</button></div>
     <div class="nowp"><div class="cov" id="cov">🎵</div><div class="t"><b id="npT">—</b><span id="npA"></span><br><small id="npDj" class="hidden"></small></div></div>
     <div><div class="pbar"><i id="npBar"></i></div><div class="ptm"><span id="npPos">0:00</span><span id="npEx"></span><span id="npDur">0:00</span></div></div>
     <div class="ctlb"><button data-c="prev">⏮</button><button class="pp" data-c="toggle" id="ppBtn">▶</button><button data-c="next">⏭</button></div>
@@ -111,7 +115,8 @@ let peer = null, conn = null, call = null, stream = null, on = false, wake = nul
 
 function send(extra) { if (conn && conn.open) conn.send(Object.assign({ slot: SLOT, name: nameEl.value.trim() || 'Micro', on }, extra || {})); }
 function setOn(v) {
-  on = !!v; if (stream) stream.getAudioTracks().forEach(t => t.enabled = on);
+  on = !!v; if (stream) stream.getAudioTracks().forEach(t => t.enabled = on || (typeof calOn !== 'undefined' && calOn));
+  if (!on && $('hint')) { $('hint').classList.add('hidden'); $('mbHint').textContent = ''; }
   $('big').classList.toggle('on', on); $('bigt').textContent = on ? 'Apagar' : 'Prender';
   send({ t: 'state' });
   if (typeof paintMicbar === 'function') paintMicbar();
@@ -144,6 +149,9 @@ async function connect() {
       if (d.t === 'others') $('other').textContent = d.list && d.list.length ? '🔴 También prendido: ' + d.list.join(', ') : '';
       if (d.t === 'warn') { st(d.msg, 'amb'); setTimeout(() => st('✓ Conectado a Sonora', 'ok'), 4000); }
       if (d.t === 'np') onNp(d);
+      if (d.t === 'mh') showHint(d.h);
+      if (d.t === 'cal') onCal(d.on);
+      if (d.t === 'cfg') applyProc(!d.clean);
       if (d.t === 'results') onResults(d);
     });
     conn.on('close', lost);
@@ -156,6 +164,41 @@ function lost() {
   if (retry++ < 30) setTimeout(connect, Math.min(10000, 1500 + retry * 800));
 }
 
+
+// ---------- limpieza (v1.8.2): aviso "te escucho", calibrar y cómo captar ----------
+const procC = p => ({ echoCancellation: p, noiseSuppression: p, autoGainControl: p, channelCount: 1 });
+let calOn = false, hintT = null;
+function showHint(h) {
+  if (calOn) return;
+  const el = $('hint'), mb = $('mbHint');
+  const txt = !on ? '' : h === 'ok' ? '🟢 Te escucho' : h === 'far' ? '🟡 Acércate más al celular' : '⚪ Habla cerca del celular';
+  el.textContent = txt; el.className = 'hint ' + (h || '') + (txt && stream && !document.body.classList.contains('ctlmode') ? '' : ' hidden');
+  mb.textContent = on ? (h === 'ok' ? '🟢' : h === 'far' ? '🟡 acércate' : '') : ''; mb.className = 'mbh ' + (h || '');
+  clearTimeout(hintT); hintT = setTimeout(() => { $('hint').classList.add('hidden'); $('mbHint').textContent = ''; }, 4000);
+}
+function onCal(v) {
+  calOn = !!v; if (stream) stream.getAudioTracks().forEach(t => t.enabled = calOn || on);
+  const el = $('hint');
+  if (calOn) { el.textContent = '🎯 Calibrando… quédate en silencio unos segundos'; el.className = 'hint cal'; st('🎯 Sonora está calibrando el micro', 'amb'); }
+  else { el.className = 'hint hidden'; st('✓ Conectado a Sonora', 'ok'); }
+}
+// si Sonora limpia la voz, el celular la manda sin procesar (menos retraso y nivel estable)
+async function applyProc(p) {
+  localStorage.setItem('mic.proc', p ? '1' : '0');
+  if (!stream) return;
+  const tr = stream.getAudioTracks()[0]; if (!tr) return;
+  try { await tr.applyConstraints(procC(p)); } catch (_) {}
+  const got = tr.getSettings ? tr.getSettings().echoCancellation : undefined;
+  if (got === undefined || got === p) return;
+  try {
+    const ns = await navigator.mediaDevices.getUserMedia({ audio: procC(p) });
+    const nt = ns.getAudioTracks()[0]; nt.enabled = on || calOn;
+    const snd = call && call.peerConnection && call.peerConnection.getSenders().find(x => x.track && x.track.kind === 'audio');
+    if (snd) await snd.replaceTrack(nt);
+    stream.getTracks().forEach(t => t.stop()); stream = ns;
+    if (actx && an) actx.createMediaStreamSource(stream).connect(an);
+  } catch (_) {}
+}
 
 // ---------- control remoto (v1.8.1) ----------
 const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -196,7 +239,7 @@ function onResults(d) { $('res').innerHTML = (d.list || []).map(x => `<div class
 $('go').onclick = async () => {
   if (!ROOM) { $('noRoom').classList.remove('hidden'); return; }
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: procC(localStorage.getItem('mic.proc') !== '0') });
   } catch (e) { stream = null; st('Sin permiso de micrófono: solo control remoto. (Ajustes → Safari → Micrófono para usarlo)', 'amb'); }
   if (stream) {
     stream.getAudioTracks().forEach(t => t.enabled = false);
