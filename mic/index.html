@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0f0f14">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>🎤 Micrófono · Sonora</title>
+<title>🎤 Micrófono y control · Sonora</title>
 <style>
   :root { --bg:#0f0f14; --card:#1a1a22; --line:#2c2c36; --tx:#ececf1; --mu:#9a9aa8; --on:#1fd1a0; --off:#3a3a46; --red:#ff5b5b; --amb:#f2c060; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,6 +32,36 @@
   .btn { width: min(92vw, 380px); padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--tx); font-size: 16px; font-weight: 600; }
   .btn.pri { background: var(--on); color: #05261c; border-color: var(--on); }
   .hidden { display: none !important; }
+
+  /* control remoto (v1.8.1) */
+  body.ctlmode { justify-content: flex-start; padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; border-top: 1px solid var(--line); background: #14141b; padding: 8px 0 calc(env(safe-area-inset-bottom) + 8px); z-index: 5; }
+  .tabs button { flex: 1; background: none; border: 0; color: var(--mu); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tabs button b { font-size: 22px; } .tabs button.on { color: var(--on); }
+  #ctl { width: min(94vw, 420px); display: flex; flex-direction: column; gap: 12px; }
+  .micbar { display: flex; align-items: center; gap: 10px; background: #1a1a22; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  .micbar.on { background: #123a2f; border-color: var(--on); } .micbar b { flex: 1; } .micbar .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; } .micbar.on .dot { background: #ff4d4d; box-shadow: 0 0 6px #ff4d4d; }
+  .micbar button { background: var(--on); color: #05261c; border: 0; border-radius: 999px; padding: 7px 16px; font-weight: 800; font-size: 14px; }
+  .micbar.on button { background: #ff5b5b; color: #fff; }
+  .nowp { display: flex; gap: 12px; align-items: center; }
+  .cov { width: 86px; height: 86px; border-radius: 12px; background: linear-gradient(135deg, #3b6f8f, #a46bff); display: grid; place-items: center; font-size: 34px; flex: none; background-size: cover; background-position: center; }
+  .nowp .t { min-width: 0; } .nowp .t b { display: block; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nowp .t span { color: var(--mu); font-size: 14px; }
+  .nowp .t small { display: inline-block; margin-top: 5px; font-size: 11.5px; color: #d9c6ff; border: 1px solid #6d4aa8; border-radius: 999px; padding: 1px 8px; }
+  .pbar { height: 6px; border-radius: 3px; background: #2a2a35; overflow: hidden; } .pbar i { display: block; height: 100%; width: 0; background: var(--on); }
+  .ptm { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mu); margin-top: 4px; }
+  .ctlb { display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .ctlb button { background: #1a1a22; border: 1px solid var(--line); color: #fff; width: 58px; height: 58px; border-radius: 50%; font-size: 22px; }
+  .ctlb .pp { width: 78px; height: 78px; background: #fff; color: #111; font-size: 30px; }
+  .vrow { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mu); } .vrow input { flex: 1; accent-color: var(--on); height: 30px; } .vrow b { color: #fff; width: 40px; text-align: right; }
+  .qbox { background: #1a1a22; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .qbox h3 { margin: 0 0 4px; font-size: 13px; color: var(--mu); font-weight: 600; display: flex; align-items: center; } .qbox h3 button { margin-left: auto; background: none; border: 1px solid #6d4aa8; color: #d9c6ff; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+  .qi { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .qi:last-child { border: 0; }
+  .qi .n { color: var(--mu); width: 16px; } .qi div { flex: 1; min-width: 0; } .qi div b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; } .qi small { display: block; color: var(--mu); font-size: 12px; }
+  .qi .bp { font-size: 11.5px; color: var(--on); } .qi .bp.mid { color: #f2c060; } .qi .bp.far { color: #ff8a8a; }
+  .qi .tag { font-size: 10px; background: #a46bff; color: #140c22; border-radius: 5px; padding: 1px 5px; font-weight: 800; margin-left: 4px; }
+  .qi button { background: none; border: 1px solid var(--line); color: #ddd; border-radius: 8px; padding: 5px 10px; font-size: 13px; }
+  .srch { display: flex; gap: 6px; margin: 6px 0; } .srch input { flex: 1; background: #101016; border: 1px solid var(--line); border-radius: 10px; color: #fff; padding: 9px 10px; font-size: 15px; }
+  .off-note { font-size: 13px; color: var(--amb); text-align: center; }
   .tip { font-size: 12.5px; color: var(--mu); text-align: center; max-width: 340px; }
 </style>
 </head>
@@ -52,6 +82,20 @@
   <div id="tip" class="tip hidden">Habla a un palmo del celular y lejos de los parlantes (mejor detrás o al costado), así no hace pitido.</div>
   <div id="noRoom" class="card hidden">Abre esta página escaneando el <b>código QR</b> que muestra Sonora en la laptop (🎤 Micrófonos).</div>
 
+
+  <div id="ctl" class="hidden">
+    <div id="micbar" class="micbar"><span class="dot"></span><b id="micbarT">🎤 Micro: apagado</b><button id="micbarB">Prender</button></div>
+    <div class="nowp"><div class="cov" id="cov">🎵</div><div class="t"><b id="npT">—</b><span id="npA"></span><br><small id="npDj" class="hidden"></small></div></div>
+    <div><div class="pbar"><i id="npBar"></i></div><div class="ptm"><span id="npPos">0:00</span><span id="npEx"></span><span id="npDur">0:00</span></div></div>
+    <div class="ctlb"><button data-c="prev">⏮</button><button class="pp" data-c="toggle" id="ppBtn">▶</button><button data-c="next">⏭</button></div>
+    <div class="vrow">🔈<input type="range" id="vol" min="0" max="100" value="80">🔊<b id="volV">80%</b></div>
+    <div class="qbox"><h3>Siguen<button id="askBtn">🔍 Pedir canción</button></h3>
+      <div id="srch" class="srch hidden"><input id="q" placeholder="Busca en la música de Sonora…" enterkeyhint="search"></div>
+      <div id="res"></div><div id="queue"></div></div>
+    <div id="ctlOff" class="off-note hidden">El control desde el celular está apagado en Sonora (panel 🎤).</div>
+  </div>
+  <div id="tabs" class="tabs hidden"><button id="tabMic" class="on"><b>🎤</b>Micrófono</button><button id="tabCtl"><b>🎵</b>Control</button></div>
+
 <script src="peerjs.min.js"></script>
 <script>
 const P = new URLSearchParams(location.search);
@@ -70,6 +114,7 @@ function setOn(v) {
   on = !!v; if (stream) stream.getAudioTracks().forEach(t => t.enabled = on);
   $('big').classList.toggle('on', on); $('bigt').textContent = on ? 'Apagar' : 'Prender';
   send({ t: 'state' });
+  if (typeof paintMicbar === 'function') paintMicbar();
 }
 async function keepAwake() { try { if ('wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (_) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (!conn || !conn.open) connect(); } });
@@ -89,8 +134,8 @@ async function connect() {
     conn = peer.connect(ROOM, { reliable: true, metadata: { slot: SLOT } });
     conn.on('open', () => {
       retry = 0; st('✓ Conectado a Sonora', 'ok'); send({ t: 'hello' });
-      call = peer.call(ROOM, stream, { metadata: { slot: SLOT, name: nameEl.value } });
-      $('big').disabled = false;
+      if (stream) { call = peer.call(ROOM, stream, { metadata: { slot: SLOT, name: nameEl.value } }); $('big').disabled = false; }
+      $('tabs').classList.remove('hidden'); paintMicbar();
     });
     conn.on('data', d => {
       if (!d) return;
@@ -98,6 +143,8 @@ async function connect() {
       if (d.t === 'set') setOn(d.on);
       if (d.t === 'others') $('other').textContent = d.list && d.list.length ? '🔴 También prendido: ' + d.list.join(', ') : '';
       if (d.t === 'warn') { st(d.msg, 'amb'); setTimeout(() => st('✓ Conectado a Sonora', 'ok'), 4000); }
+      if (d.t === 'np') onNp(d);
+      if (d.t === 'results') onResults(d);
     });
     conn.on('close', lost);
   });
@@ -109,16 +156,56 @@ function lost() {
   if (retry++ < 30) setTimeout(connect, Math.min(10000, 1500 + retry * 800));
 }
 
+
+// ---------- control remoto (v1.8.1) ----------
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let NP = null, volTouch = 0, srchT = null;
+function showTab(t) {
+  const c = t === 'ctl'; $('tabMic').classList.toggle('on', !c); $('tabCtl').classList.toggle('on', c);
+  document.body.classList.toggle('ctlmode', c); $('ctl').classList.toggle('hidden', !c);
+  ['big', 'meterW', 'tip', 'other'].forEach(id => $(id).classList.toggle('hidden', c || !stream));
+  localStorage.setItem('mic.tab', t);
+}
+$('tabMic').onclick = () => showTab('mic'); $('tabCtl').onclick = () => showTab('ctl');
+function paintMicbar() {
+  const mb = $('micbar'); mb.classList.toggle('on', on);
+  $('micbarT').textContent = stream ? '🎤 ' + (nameEl.value || 'Micro') + ': ' + (on ? 'prendido' : 'apagado') : '🎤 Sin micrófono (solo control)';
+  $('micbarB').textContent = on ? 'Apagar' : 'Prender'; $('micbarB').disabled = !stream || !(conn && conn.open);
+}
+$('micbarB').onclick = () => { setOn(!on); paintMicbar(); keepAwake(); };
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { send({ t: 'cmd', c: b.dataset.c }); if (b.dataset.c === 'toggle' && NP) { NP.playing = !NP.playing; $('ppBtn').textContent = NP.playing ? '⏸' : '▶'; } });
+$('vol').oninput = () => { volTouch = Date.now(); $('volV').textContent = $('vol').value + '%'; send({ t: 'vol', v: $('vol').value / 100 }); };
+$('askBtn').onclick = () => { $('srch').classList.toggle('hidden'); if (!$('srch').classList.contains('hidden')) $('q').focus(); else { $('res').innerHTML = ''; } };
+$('q').oninput = () => { clearTimeout(srchT); srchT = setTimeout(() => send({ t: 'search', q: $('q').value }), 250); };
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function onNp(d) {
+  NP = d; $('ctlOff').classList.toggle('hidden', d.allowed !== false);
+  $('npT').textContent = d.title || '—'; $('npA').textContent = d.artist || '';
+  const cv = $('cov'); if (d.cover) { cv.style.backgroundImage = `url(${d.cover})`; cv.textContent = ''; } else { cv.style.backgroundImage = ''; cv.textContent = '🎵'; }
+  $('npDj').classList.toggle('hidden', !d.dj); $('npDj').textContent = '🎧 Modo DJ' + (d.bpm ? ' · ' + d.bpm + ' BPM' : '');
+  $('npBar').style.width = (d.dur ? Math.min(100, d.pos / d.dur * 100) : 0) + '%';
+  $('npPos').textContent = fmt(d.pos); $('npDur').textContent = fmt(d.dur); $('npEx').textContent = d.dj && d.exitIn != null ? 'cambia en ' + fmt(d.exitIn) : '';
+  $('ppBtn').textContent = d.playing ? '⏸' : '▶';
+  if (Date.now() - volTouch > 2500) { $('vol').value = Math.round((d.vol ?? 0.8) * 100); $('volV').textContent = $('vol').value + '%'; }
+  $('queue').innerHTML = (d.queue || []).map((x, i) => `<div class="qi"><span class="n">${i + 1}</span><div><b>${esc(x.title)}${x.req ? '<span class="tag">PEDIDO</span>' : ''}</b><small>${esc(x.artist)}</small></div>${x.bpm ? `<span class="bp ${x.cls || ''}">${x.bpm} ${x.cls === 'ok' ? '✓' : x.cls === 'mid' ? '≈' : ''}</span>` : ''}${i ? `<button data-up="${esc(x.path)}" title="Que suene después">▲</button>` : ''}</div>`).join('') || '<div class="qi"><div><small>Nada en cola</small></div></div>';
+  paintMicbar();
+}
+document.addEventListener('click', e => { const u = e.target.closest('[data-up]'); if (u) send({ t: 'up', path: u.dataset.up }); const r = e.target.closest('[data-req]'); if (r) { send({ t: 'req', path: r.dataset.req }); r.textContent = '✓'; r.disabled = true; } });
+function onResults(d) { $('res').innerHTML = (d.list || []).map(x => `<div class="qi"><div><b>${esc(x.title)}</b><small>${esc(x.artist)}${x.bpm ? ' · ' + x.bpm + ' BPM' : ''}</small></div><button data-req="${esc(x.path)}">Pedir</button></div>`).join('') || (d.q ? '<div class="qi"><div><small>Sin resultados</small></div></div>' : ''); }
+
 $('go').onclick = async () => {
   if (!ROOM) { $('noRoom').classList.remove('hidden'); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-  } catch (e) { st('No hay permiso para el micrófono. Revísalo en Ajustes → Safari → Micrófono.', 'bad'); return; }
-  stream.getAudioTracks().forEach(t => t.enabled = false);
-  actx = new (window.AudioContext || window.webkitAudioContext)(); an = actx.createAnalyser(); an.fftSize = 512; actx.createMediaStreamSource(stream).connect(an); meter();
+  } catch (e) { stream = null; st('Sin permiso de micrófono: solo control remoto. (Ajustes → Safari → Micrófono para usarlo)', 'amb'); }
+  if (stream) {
+    stream.getAudioTracks().forEach(t => t.enabled = false);
+    actx = new (window.AudioContext || window.webkitAudioContext)(); an = actx.createAnalyser(); an.fftSize = 512; actx.createMediaStreamSource(stream).connect(an); meter();
+  }
   $('start').classList.add('hidden'); $('go').classList.add('hidden');
-  ['big', 'meterW', 'tip'].forEach(id => $(id).classList.remove('hidden'));
+  if (stream) ['big', 'meterW', 'tip'].forEach(id => $(id).classList.remove('hidden'));
   keepAwake(); connect();
+  showTab(stream ? (localStorage.getItem('mic.tab') || 'mic') : 'ctl');
 };
 $('big').onclick = () => { setOn(!on); keepAwake(); if (actx && actx.state !== 'running') actx.resume(); };
 if (!ROOM) { $('noRoom').classList.remove('hidden'); $('go').classList.add('hidden'); $('start').classList.add('hidden'); st(''); }
