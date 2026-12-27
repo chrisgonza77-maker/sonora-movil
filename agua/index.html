@@ -162,7 +162,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <div class="row"><label>Llega el agua<input type="time" id="c-win0"></label><label>Se corta<input type="time" id="c-win1"></label></div>
  </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1.5 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.5.1 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
@@ -324,20 +324,25 @@ function reserve(){
  const dead=D.cfg.capC*D.cfg.cut/100,cap=capTot(),now=new Date();
  let S=a.S,t=new Date(a.t),Snow=null,out=null,back=null;
  const fl=D.fills.filter(f=>!(f.c&&f.t)).map(f=>({t:parseTs(f.ts),l:f.l||0}));
- const step=10*6e4,lim=a.t.getTime()+12*24*H;const curve=[[new Date(t),S]];
+ const step=10*6e4,lim=Math.max(a.t.getTime(),now.getTime())+8*24*H;const curve=[[new Date(t),S]];let pastDry=false;
+ const rs=sorted(),lastR=rs.length?parseTs(rs[rs.length-1].ts):null;
+ let mPrev=meterAt(t);
  while(t.getTime()<lim){
   const t2=new Date(t.getTime()+step);
   const inn=winFrac(t,t2)*iw.v;for(const f of fl)if(f.t>t&&f.t<=t2)S+=f.l;
-  S=Math.min(cap,S-rate*step/H+inn);
-  if(S<=dead&&!out){out=new Date(t2);S=dead}
-  if(S<dead)S=dead;
+  // pasado: consumo real de los medidores; futuro: ritmo de los últimos días
+  let use=null;
+  if(lastR&&t2<=lastR){const m2=meterAt(t2);if(mPrev&&m2)use=((m2.p2-mPrev.p2)+(m2.p3-mPrev.p3))*1000;mPrev=m2}
+  if(use==null)use=(q.r2+q.r3)*step/H;
+  S=Math.min(cap,S-use-triH*step/H+inn);
+  if(S<=dead){if(t2<now)pastDry=true;else if(!out)out=new Date(t2);S=dead}
   if(out&&!back&&inn>0)back=new Date(t2);
   if(Snow==null&&t2>=now)Snow=S;
   t=t2;if(t.getMinutes()===0&&t.getHours()%3===0)curve.push([new Date(t),S]);
   if(Snow!=null&&(out&&back||t.getTime()>now.getTime()+7*24*H))break;
  }
  if(Snow==null)Snow=S;
- return {a,q,tr,iw,triH,rate,dead,cap,Snow,useful:Math.max(0,Snow-dead),out,back,curve,day:rate*24,bal:iw.v-rate*24};
+ return {a,q,tr,iw,triH,rate,dead,cap,Snow,useful:Math.max(0,Snow-dead),out,back,curve,pastDry,ageH:(now-a.t)/H,day:rate*24,bal:iw.v-rate*24};
 }
 
 // ---------- navegación ----------
@@ -442,6 +447,7 @@ function renderGra(){
    const w=gone?'ya se habría acabado':(dk===dayKey(now)?'hoy':dk===dayKey(new Date(now.getTime()+24*H))?'mañana':WD[RS.out.getDay()]+' '+pad(RS.out.getDate())+'/'+pad(RS.out.getMonth()+1))+' ~'+hh;
    const f=[...D.fills].filter(x=>parseTs(x.ts)<=now).pop();
    h=`<div class="sp"><span class="small"><b style="color:var(--ink)">Se acaba el agua</b></span><span class="small">${L(RS.useful)} L útiles</span></div><b style="font-size:24px;color:var(--er)">${w.charAt(0).toUpperCase()+w.slice(1)}</b><span class="small">Ritmo de la casa ${L(RS.day)} L/día${f?` · último camión ${fmtD(f.ts)}`:''}. Toca para ver la reserva.</span>`}
+  if(RS&&(RS.pastDry||RS.ageH>48))h+=`<span class="small" style="color:var(--wa)"><b>Es un cálculo desde ${fmtT(RS.a.t)}.</b> Registra hoy los niveles de cisterna y tanque para corregirlo.</span>`;
   $('g-res').innerHTML=h;}
  const TR=triplex(),TRD=triByDay(TR),td=TR.day,nt=D.cfg.ntri;
  $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Tríplex',td!=null?(TR.man?'':'≈')+L(td):'—','var(--pu)',td!=null?`${nt>0?L(td/nt)+' L/pers. · ':''}${TR.man?'manual':'estimado'}`:'ponlo en Exportar')+tile('Casa',isFinite(s.a2+s.a3)?L(s.a2+s.a3+(td||0)):'—','var(--t)',td!=null?'todo':'solo 2do+3ro')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
@@ -637,6 +643,7 @@ function renderRes(){
    const when=gone?'Ya se habría acabado':(dayKey(R.out)===dayKey(now)?'Hoy':dayKey(R.out)===dayKey(new Date(now.getTime()+24*H))?'Mañana':WD[R.out.getDay()]+' '+pad(R.out.getDate())+'/'+pad(R.out.getMonth()+1))+' ~'+(()=>{const m=Math.round((R.out.getHours()*60+R.out.getMinutes())/30)*30;return pad(Math.floor(m/60)%24)+':'+pad(m%60)})();
    end=`<div class="sp"><div><div style="font-size:28px;font-weight:800;color:var(--er);line-height:1.1">${when}</div><div class="small">${gone?'según el ritmo calculado':`en unas ${Math.round(hrs)} h · rango ±2 h`}</div></div><div class="r"><div class="small">Vuelve el agua</div><b>${nextW?fmtT(nextW):'—'}</b></div></div>`+(dry&&dry>0.5?`<div class="msg er">Quedarían <b>~${Math.round(dry)} h sin agua</b>. Evita lavar ropa y llena baldes.</div>`:'');}
   const days=R.bal<0?R.useful/(-R.bal):null;
+  if(R.pastDry||R.ageH>48)end+=`<div class="msg wa">Cálculo hecho desde ${fmtT(R.a.t)}${R.pastDry?' y según él se habría vaciado antes':''}. Si aún tienes agua, registra los niveles de hoy (Registrar › Niveles) y se corrige.</div>`;
   $('r-end').innerHTML=end+`<div class="small">Ritmo: <b>${L(R.day)} L/día</b> en la casa (${L(R.day/24)} L/h)${R.tr.day==null?'; el tríplex se supone '+L(c.ntri*75)+' L/día':''}.${R.tr.man&&R.tr.bal!=null?` Según los niveles, el tríplex gastaría ≈${L(R.tr.bal)} L/día.`:''}${days!=null?` Reserva para unos <b>${days.toFixed(1)} días</b>.`:''}</div>`;
   const row=(l,v,col,b,sub)=>`<div class="br"><span>${l}${sub?` <span class="small">${sub}</span>`:''}</span><b style="color:${col};font-size:${b?15:13}px">${v}</b></div>`;
   $('r-bal').innerHTML=row('Entra de la calle','+'+L(R.iw.v)+' L','var(--g)',0,R.iw.real?'medidor general':'valor de Ajustes')+row('2do piso','−'+L(R.q.r2*24)+' L','var(--b)')+row('3er piso','−'+L(R.q.r3*24)+' L','var(--o)')+row('Tríplex','−'+L(R.triH*24)+' L','var(--pu)',0,R.tr.man?`manual · ${c.ntri} pers. × ${L(c.triPP)} L`:R.tr.day==null?'supuesto':'estimado')+row('Balance',(R.bal>=0?'+':'−')+L(Math.abs(R.bal))+' L/día',R.bal>=0?'var(--g)':'var(--er)',1)+`<div class="small" style="margin-top:6px">${R.bal<0?`La reserva baja unos ${L(-R.bal)} L cada día aunque llegue agua de la calle.${days!=null&&days<2?' Conviene pedir un camión pronto.':''}`:'La entrada de la calle cubre el consumo.'}</div>`;
