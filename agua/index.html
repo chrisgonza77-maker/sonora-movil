@@ -40,11 +40,25 @@ button{font:inherit;cursor:pointer}
 .list .it{display:grid;grid-template-columns:1.3fr 1fr 1fr 30px;gap:6px;padding:9px 0;border-top:1px solid var(--ln);font-size:13px;align-items:center}
 .r{text-align:right}.c2{color:var(--b);font-weight:700}.c3{color:var(--o);font-weight:700}
 .x{border:0;background:none;color:var(--mut);font-size:18px;min-height:36px}
-.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.tile .n{font-size:24px!important}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tile .n{font-size:21px!important}
+.tile{padding:9px!important;min-width:0}
+:root{--g:#0F6E5C;--pu:#6B4FBB}
+.p1 input.big{border-color:var(--g)}.p1 label{color:var(--g)}
+.cp{display:flex;gap:4px}.cp button{flex:1;min-height:36px;border:1px solid var(--ln);border-radius:8px;background:#fff;font-size:12px;font-weight:600;color:var(--ink);padding:0}
+.cp button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btng{min-height:46px;border:2px solid var(--g);border-radius:10px;background:#fff;color:var(--g);font-size:14px;font-weight:700}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(19,32,45,.45);display:flex;align-items:flex-end}
+.sheet>div{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:54px;border:2px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--ink);flex-direction:row!important}
+.opt.on{border-color:var(--g);background:#E9F6F1}.opt span{font-size:12px;color:var(--mut);font-weight:400;display:block}
+.opt input{width:22px;height:22px;flex:0 0 auto}
+.tb{position:relative;height:16px;background:var(--bg);border-radius:8px}.tb i{display:block;height:100%;background:var(--b);border-radius:8px}.tb s{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--er)}
+.br{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px solid var(--ln);font-size:13px}
+.big2{font-size:42px;font-weight:800;line-height:1}
 .ct{color:#0F6E5C;font-weight:800}
 :root{--t:#0F6E5C}
-.tr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;font-size:13px;padding:6px 0;border-top:1px solid var(--ln);text-align:right}.tr>span:first-child{text-align:left}
+.tr{display:grid;grid-template-columns:1.25fr .8fr .8fr .9fr .9fr;font-size:13px;padding:6px 0;border-top:1px solid var(--ln);text-align:right}.tr>span:first-child{text-align:left}
 .th{font-size:11px;color:var(--mut);font-weight:700;border-top:0}.tt{border-top:2px solid var(--ink);font-weight:800;font-size:14px}
 .tile{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px}
 .tile .n{font-size:28px;font-weight:800}
@@ -56,7 +70,7 @@ button{font:inherit;cursor:pointer}
 .bar{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:#0F8A6A}
 .chart{overflow-x:auto}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:9}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);min-width:64px;min-height:48px;justify-content:center}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);min-width:54px;min-height:48px;justify-content:center}
 nav button.on{color:var(--b);font-weight:700}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;margin:2px}
@@ -78,9 +92,16 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
    <div class="p2"><label>2do piso (m³)<input class="big" id="f-p2" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
    <div class="p3"><label>3er piso (m³)<input class="big" id="f-p3" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
   </div>
+  <div class="p1"><label>Medidor de la calle (m³) · opcional<input class="big" id="f-ca" inputmode="decimal" placeholder="534.745" autocomplete="off"></label></div>
+  <div class="small">Va al revés: la app usa la diferencia sin signo como agua que entró.</div>
+  <div style="border-top:1px solid var(--ln);padding-top:10px;display:flex;flex-direction:column;gap:10px">
+   <div><b style="font-size:13px">Niveles</b> <span class="small">· opcional, ideal 6:10 y 8:20</span></div>
+   <div id="lv-c"></div><div id="lv-t"></div>
+  </div>
   <label>Nota (opcional)<input id="f-nota" placeholder="Ej.: llenado tras corte"></label>
-  <button class="btn" id="b-save">Guardar lectura</button>
+  <button class="btn" id="b-save">Guardar</button>
   <div id="savemsg" class="msg hide"></div>
+  <button class="btng" id="b-fill">+ Llenado externo (camión cisterna)</button>
  </div>
  <div class="card">
   <div class="sp"><h2>Día sin servicio de agua</h2></div>
@@ -89,19 +110,30 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <div id="nslist"></div>
  </div>
  <div class="card list"><div class="sp"><h2>Últimos registros</h2><span class="small">litros · lectura</span></div><div id="lst"></div></div>
+ <div class="card list"><div class="sp"><h2>Calle y niveles</h2><span class="small">entrada · cisterna · tanque</span></div><div id="lst2"></div></div>
 </section>
 
 <!-- GRAFICOS -->
 <section id="v-gra" class="view hide">
  <div class="tiles" id="tiles"></div>
  <div class="card">
-  <div class="sp"><h2>Litros por <span id="glbl">día</span> y piso</h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro <b class="ct">●</b> ambos</span></div>
+  <div class="sp"><h2>Litros por <span id="glbl">día</span> y piso</h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro <b style="color:var(--pu)">▨</b> tríplex</span></div>
+  <div class="sp small"><b style="color:var(--ink)">Hoy primero</b><span>desliza ← para ver días anteriores</span></div>
   <div class="chart" id="chart"></div>
   <div id="gtab"></div>
   <div class="seg" id="seg"><button data-g="d" class="on">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div>
-  <div class="small">Cada día suma lo registrado hasta su última lectura. Las rayadas son días sin servicio. “lavado?” es un estimado según el consumo.</div>
+  <div class="small">Cada día suma lo registrado hasta su última lectura. Gris rayado = sin servicio. Morado rayado = tríplex estimado (sale de la calle y los niveles). “lavado?” es un estimado; su color indica el piso: <b class="c2">azul 2do</b>, <b class="c3">naranja 3ro</b>.</div>
  </div>
  <div class="card"><h2>¿A qué hora se consume más?</h2><div id="hor"></div></div>
+</section>
+
+<!-- RESERVA -->
+<section id="v-res" class="view hide">
+ <div class="card"><div><h2>Agua disponible</h2><div class="small" id="r-when"></div></div><div id="r-now"></div></div>
+ <div class="card"><h2>¿Cuándo se acaba?</h2><div id="r-end"></div></div>
+ <div class="card"><h2>Balance por día</h2><div id="r-bal"></div></div>
+ <div class="card"><div class="sp"><h2>Reserva en el tiempo</h2><span class="small">litros totales</span></div><div id="r-cur"></div></div>
+ <div class="card list"><div class="sp"><h2>Llenados externos</h2></div><div id="r-fills"></div><button class="btng" id="b-fill2">+ Llenado externo</button></div>
 </section>
 
 <!-- ALERTAS -->
@@ -120,17 +152,40 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w3" style="width:20px;height:20px"> En el 3er piso todos trabajan fuera</label>
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
  </div>
+ <div class="card">
+  <h2>Tanques y servicio</h2>
+  <div class="row"><label>Cisterna (L)<input id="c-capC" inputmode="numeric"></label><label>Tanque elevado (L)<input id="c-capT" inputmode="numeric"></label></div>
+  <div class="row"><label>Corte de bomba (%)<input id="c-cut" inputmode="numeric"></label><label>Personas tríplex<input id="c-ntri" inputmode="numeric"></label></div>
+  <div class="row"><label>Llega el agua<input type="time" id="c-win0"></label><label>Se corta<input type="time" id="c-win1"></label></div>
+  <label>Entrada de la calle por día (L) · se usa si no hay lecturas de la calle<input id="c-inflow" inputmode="numeric"></label>
+ </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1.3 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.4 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
 <nav>
  <button data-v="reg" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar</button>
  <button data-v="gra"><svg viewBox="0 0 24 24"><path d="M5 19V10M12 19V5M19 19v-7"/></svg>Gráficos</button>
+ <button data-v="res"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>Reserva</button>
  <button data-v="ale"><svg viewBox="0 0 24 24"><path d="M12 4l8 15H4zM12 10v4M12 16.5v.5"/></svg>Alertas</button>
  <button data-v="exp"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar</button>
 </nav>
+
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-label="Llenado externo"><div>
+ <div style="width:40px;height:5px;background:#C9D2DB;border-radius:3px;align-self:center"></div>
+ <div class="sp"><b style="font-size:20px">Llenado externo</b><button class="x" id="fx-close" aria-label="Cerrar">×</button></div>
+ <div class="small">Agua que no viene de la calle (camión cisterna, bidones). Suma a la reserva, pero no cuenta como consumo ni como entrada de la calle.</div>
+ <label>Fecha y hora (cuando terminó el llenado)<input type="datetime-local" id="fx-ts"></label>
+ <b style="font-size:13px">¿Qué se llenó?</b>
+ <label class="opt" id="o-c"><div>Cisterna al 100%<span id="o-c-s"></span></div><input type="checkbox" id="fx-c"></label>
+ <label class="opt" id="o-t"><div>Tanque elevado al 100%<span id="o-t-s"></span></div><input type="checkbox" id="fx-t"></label>
+ <label>O una cantidad (litros)<input id="fx-l" inputmode="numeric" placeholder="Ej.: 500"></label>
+ <div class="sp" style="background:var(--bg);border-radius:10px;padding:10px 12px"><span class="small">Total que entra</span><b style="font-size:22px;color:var(--g)" id="fx-tot">+0 L</b></div>
+ <div class="row"><label>Costo S/ (opcional)<input id="fx-cost" inputmode="decimal"></label><label>Nota<input id="fx-n" placeholder="Ej.: camión"></label></div>
+ <button class="btn" id="fx-save" style="background:var(--g)">Guardar llenado</button>
+ <div id="fx-msg" class="msg er hide"></div>
+</div></div>
 
 <script src="jszip.min.js"></script>
 <script>
@@ -142,6 +197,9 @@ let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!Array.isArray(D.readings))D=JSON.parse(JSON.stringify(SEED));
 D.workOut=D.workOut||{p2:false,p3:false};
+const CFG0={capC:2000,capT:1000,cut:8,win0:'06:15',win1:'08:15',inflow:900,ntri:4};
+function fixD(){D.workOut=D.workOut||{p2:false,p3:false};D.tank=Array.isArray(D.tank)?D.tank:[];D.fills=Array.isArray(D.fills)?D.fills:[];D.cfg=Object.assign({},CFG0,D.cfg||{})}
+fixD();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('No se pudo guardar en el celular: '+e.message)}};
 save();
 
@@ -150,11 +208,14 @@ const pad=n=>String(n).padStart(2,'0');
 const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parseTs=s=>{const [a,b]=s.split('T');const [y,m,d]=a.split('-').map(Number);const [h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
 const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const fmtD=s=>{const d=parseTs(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const fmtDay=k=>{const [y,m,d]=k.split('-');return `${d}/${m}`};
+const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const fmtD=s=>{const d=parseTs(s);return `${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtT=d=>`${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtDay=k=>{const [y,m,d]=k.split('-');return `${WD[new Date(+y,m-1,+d).getDay()]} ${d}/${m}`};
 const num=v=>{if(v===''||v==null)return NaN;return Number(String(v).replace(',','.').trim())};
 const L=n=>Math.round(n).toLocaleString('es-PE');
 const H=3600e3;
+const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sorted=()=>[...D.readings].sort((a,b)=>parseTs(a.ts)-parseTs(b.ts));
 
@@ -180,8 +241,101 @@ function stats(){
  return {t0,t1,hrs,ns,days,l2,l3,a2:days>0?l2/days:NaN,a3:days>0?l3/days:NaN,span:hrs/24};
 }
 
+// ---------- modelo de reserva ----------
+const hm=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+// fracción de ventanas de servicio (llegada del agua) dentro de [t0,t1]
+function winFrac(t0,t1){
+ const a=hm(D.cfg.win0),b=hm(D.cfg.win1),len=Math.max(1,b-a);let f=0;
+ const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-1);
+ for(;d<=t1;d.setDate(d.getDate()+1)){
+  if(D.noService.includes(dayKey(d)))continue;
+  const w0=new Date(d.getTime()+a*6e4),w1=new Date(d.getTime()+b*6e4);
+  const o=Math.min(t1,w1)-Math.max(t0,w0);if(o>0)f+=o/6e4/len}
+ return f;
+}
+// lectura de los medidores de piso en un momento (interpolada)
+function meterAt(t){
+ const r=sorted();if(!r.length)return null;
+ for(let i=0;i<r.length;i++){const ti=parseTs(r[i].ts);
+  if(+ti===+t)return {p2:r[i].p2,p3:r[i].p3};
+  if(ti>t){if(!i)return null;const a=r[i-1],ta=parseTs(a.ts),f=(t-ta)/(ti-ta);return {p2:a.p2+(r[i].p2-a.p2)*f,p3:a.p3+(r[i].p3-a.p3)*f}}}
+ // después de la última lectura: hasta 6 h, al ritmo de los últimos días
+ const z=r[r.length-1],tz=parseTs(z.ts),h=(t-tz)/H;if(h>6)return null;
+ const q=meteredRate();return {p2:z.p2+q.r2*h/1000,p3:z.p3+q.r3*h/1000};
+}
+// litros por hora de 2do y 3ro (últimos 3 días con lecturas)
+function meteredRate(){
+ const P=periods();if(!P.length)return {r2:0,r3:0};
+ const end=P[P.length-1].t1;let l2=0,l3=0,h=0;
+ for(const p of P){if(p.t1<=new Date(end-72*H))continue;const ns=nsHours(p.t0,p.t1);l2+=p.l2;l3+=p.l3;h+=p.h-ns}
+ return h>0?{r2:l2/h,r3:l3/h}:{r2:0,r3:0};
+}
+const capTot=()=>D.cfg.capC+D.cfg.capT;
+const stor=(lc,lt)=>D.cfg.capC*lc/100+D.cfg.capT*lt/100;
+// puntos con nivel conocido: niveles registrados y llenados al 100% de ambos
+function anchors(){
+ const A=[];
+ for(const x of D.tank)if(fin(x.lc)&&fin(x.lt))A.push({t:parseTs(x.ts),S:stor(x.lc,x.lt),calle:fin(x.calle)?x.calle:null,lc:x.lc,lt:x.lt,src:'niv'});
+ for(const f of D.fills)if(f.c&&f.t)A.push({t:parseTs(f.ts),S:capTot(),calle:null,lc:100,lt:100,src:'fill',f});
+ return A.sort((a,b)=>a.t-b.t);
+}
+function fillsIn(t0,t1){let l=0;for(const f of D.fills){const t=parseTs(f.ts);if(t>t0&&t<=t1&&!(f.c&&f.t))l+=f.l||0}return l}
+// entrada de la calle por ventana (2 h): con lecturas de la calle, o el valor de Ajustes
+function inflowPerWin(){
+ const T=D.tank.filter(x=>fin(x.calle)).map(x=>({t:parseTs(x.ts),c:x.calle})).sort((a,b)=>a.t-b.t);
+ let L0=0,F=0;
+ for(let i=1;i<T.length;i++){const f=winFrac(T[i-1].t,T[i].t);if(f>=.5){L0+=Math.abs(T[i].c-T[i-1].c)*1000;F+=f}}
+ return F>=.5?{v:L0/F,real:true,n:F}:{v:D.cfg.inflow,real:false,n:0};
+}
+// tríplex: entrada + llenados − cambio de reserva − 2do − 3ro, entre dos niveles
+function triplex(){
+ const A=anchors(),iw=inflowPerWin(),iv=[];
+ for(let i=1;i<A.length;i++){
+  const a=A[i-1],b=A[i],h=(b.t-a.t)/H;
+  if(h<6||b.src==='fill')continue;
+  const ma=meterAt(a.t),mb=meterAt(b.t);if(!ma||!mb)continue;
+  const wf=winFrac(a.t,b.t);
+  let inL,est=false;
+  if(a.calle!=null&&b.calle!=null)inL=Math.abs(b.calle-a.calle)*1000;else{inL=wf*iw.v;est=wf>0}
+  const met=((mb.p2-ma.p2)+(mb.p3-ma.p3))*1000;
+  const tri=inL+fillsIn(a.t,b.t)-(b.S-a.S)-met;
+  iv.push({a,b,h,tri,est,inL,met});
+ }
+ let T=0,Hh=0;for(const x of iv){T+=x.tri;Hh+=x.h}
+ return {iv,day:Hh>=6?Math.max(0,T/Hh*24):null,est:iv.some(x=>x.est)||!iv.length};
+}
+// tríplex por día (reparte cada intervalo por horas)
+function triByDay(tr){
+ const m=new Map();
+ for(const x of tr.iv){const st=Math.max(1,Math.round(x.h*4));for(let i=0;i<st;i++){const k=dayKey(new Date(x.a.t.getTime()+(i+.5)*x.h*H/st));m.set(k,(m.get(k)||0)+Math.max(0,x.tri)/st)}}
+ return m;
+}
+// simulación de la reserva desde el último nivel conocido
+function reserve(){
+ const A=anchors();if(!A.length)return null;
+ const a=A[A.length-1],q=meteredRate(),tr=triplex(),iw=inflowPerWin();
+ const triH=(tr.day!=null?tr.day:D.cfg.ntri*75)/24,rate=q.r2+q.r3+triH;
+ const dead=D.cfg.capC*D.cfg.cut/100,cap=capTot(),now=new Date();
+ let S=a.S,t=new Date(a.t),Snow=null,out=null,back=null;
+ const fl=D.fills.filter(f=>!(f.c&&f.t)).map(f=>({t:parseTs(f.ts),l:f.l||0}));
+ const step=10*6e4,lim=a.t.getTime()+12*24*H;const curve=[[new Date(t),S]];
+ while(t.getTime()<lim){
+  const t2=new Date(t.getTime()+step);
+  const inn=winFrac(t,t2)*iw.v;for(const f of fl)if(f.t>t&&f.t<=t2)S+=f.l;
+  S=Math.min(cap,S-rate*step/H+inn);
+  if(S<=dead&&!out){out=new Date(t2);S=dead}
+  if(S<dead)S=dead;
+  if(out&&!back&&inn>0)back=new Date(t2);
+  if(Snow==null&&t2>=now)Snow=S;
+  t=t2;if(t.getMinutes()===0&&t.getHours()%3===0)curve.push([new Date(t),S]);
+  if(Snow!=null&&(out&&back||t.getTime()>now.getTime()+7*24*H))break;
+ }
+ if(Snow==null)Snow=S;
+ return {a,q,tr,iw,triH,rate,dead,cap,Snow,useful:Math.max(0,Snow-dead),out,back,curve,day:rate*24,bal:iw.v-rate*24};
+}
+
 // ---------- navegación ----------
-const TT={reg:'Registrar lectura',gra:'Gráficos',ale:'Alertas y sugerencias',exp:'Exportar e importar'};
+const TT={reg:'Registrar',res:'Reserva de agua',gra:'Gráficos',ale:'Alertas y sugerencias',exp:'Exportar e importar'};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function show(v){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -192,17 +346,33 @@ function show(v){
 // ---------- registrar ----------
 let tsTouched=false;
 function setNow(){$('f-ts').value=toLocal(new Date());tsTouched=false}
-function resetForm(){tsTouched=false;$('f-ts').value=toLocal(new Date());$('f-p2').value='';$('f-p3').value='';$('f-nota').value='';$('nowlbl').textContent='Ahora · puedes cambiarla'}
+const LV={c:null,t:null};
+function lvRender(){
+ for(const [k,cap,lb] of [['c','capC','Cisterna (abajo)'],['t','capT','Tanque elevado']]){
+  const v=LV[k];
+  $('lv-'+k).innerHTML=`<div class="sp" style="font-size:12px;margin-bottom:6px"><b>${lb}</b><span class="small">${v==null?'sin registrar':`${v}% ≈ <b style="color:var(--ink)">${L(D.cfg[cap]*v/100)} L</b> de ${L(D.cfg[cap])}`}</span></div><div class="cp">${[0,10,25,50,75,100].map(p=>`<button type="button" class="${v===p?'on':''}" onclick="lvTap('${k}',${p})">${p}%</button>`).join('')}<input aria-label="${lb} en %" inputmode="numeric" placeholder="%" value="${v!=null&&![0,10,25,50,75,100].includes(v)?v:''}" style="flex:0 0 52px;padding:6px;font-size:14px;text-align:center" onchange="lvSet('${k}',this.value===''?null:Math.max(0,Math.min(100,num(this.value))))"></div>`}
+}
+function lvTap(k,p){LV[k]=LV[k]===p?null:p;lvRender()}
+function lvSet(k,v){LV[k]=v==null||!isFinite(v)?null:Math.round(v);lvRender()}
+function resetForm(){tsTouched=false;$('f-ts').value=toLocal(new Date());$('f-p2').value='';$('f-p3').value='';$('f-ca').value='';$('f-nota').value='';LV.c=null;LV.t=null;lvRender();$('nowlbl').textContent='Ahora · puedes cambiarla'}
 $('b-now').onclick=setNow;
 $('f-ts').addEventListener('input',()=>{tsTouched=true});
 // al volver a la app, actualiza la hora si no la cambiaste a mano
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!tsTouched)setNow()});
 setInterval(()=>{if(!document.hidden&&!tsTouched&&document.activeElement!==$('f-ts'))setNow()},60000);
 $('b-save').onclick=()=>{
- const ts=$('f-ts').value,p2=num($('f-p2').value),p3=num($('f-p3').value),nota=$('f-nota').value.trim();
+ const ts=$('f-ts').value,p2=num($('f-p2').value),p3=num($('f-p3').value),ca=num($('f-ca').value),nota=$('f-nota').value.trim();
  const m=$('savemsg');m.className='msg er';
  if(!ts){m.textContent='Falta la fecha y hora.';return}
- if(!(p2>0)||!(p3>0)){m.textContent='Escribe lo que marca cada medidor, por ejemplo 458.43.';return}
+ const hasM=$('f-p2').value.trim()!==''||$('f-p3').value.trim()!=='',hasT=ca>0||LV.c!=null||LV.t!=null;
+ if(!hasM&&!hasT){m.textContent='Escribe los medidores de los pisos, el de la calle o los niveles.';return}
+ if(hasT&&(LV.c==null)!==(LV.t==null)){m.textContent='Para calcular la reserva marca los dos niveles (cisterna y tanque).';return}
+ let tankTxt='';
+ if(hasT){const rec={ts,calle:ca>0?ca:null,lc:LV.c,lt:LV.t};const i=D.tank.findIndex(x=>x.ts===ts);if(i>=0)D.tank[i]=rec;else D.tank.push(rec);D.tank.sort((a,b)=>parseTs(a.ts)-parseTs(b.ts));save();
+  const pc=[...D.tank].reverse().find(x=>parseTs(x.ts)<parseTs(ts)&&fin(x.calle));
+  tankTxt=(ca>0&&pc?` Calle: entraron ${L(Math.abs(ca-pc.calle)*1000)} L desde ${fmtD(pc.ts)}.`:'')+(LV.c!=null?` Reserva: ${L(stor(LV.c,LV.t))} L.`:'')}
+ if(!hasM){m.className='msg ok';m.textContent='Guardado.'+tankTxt;resetForm();render();return}
+ if(!(p2>0)||!(p3>0)){m.textContent='Escribe lo que marca cada medidor de piso, por ejemplo 458.43.'+(hasT?' (La calle y los niveles ya se guardaron.)':'');return}
  const t=parseTs(ts);const r=sorted();
  const prev=[...r].reverse().find(x=>parseTs(x.ts)<t), next=r.find(x=>parseTs(x.ts)>t);
  if((prev&&(p2<prev.p2||p3<prev.p3))||(next&&(p2>next.p2||p3>next.p3))){
@@ -211,8 +381,23 @@ $('b-save').onclick=()=>{
  const rec={ts,p2,p3,nota};if(same>=0)D.readings[same]=rec;else D.readings.push(rec);save();
  let txt='Guardado.';
  if(prev){const l2=Math.round((p2-prev.p2)*1000),l3=Math.round((p3-prev.p3)*1000);txt=`Guardado. Desde ${fmtD(prev.ts)}: +${L(l2)} L en el 2do y +${L(l3)} L en el 3ro.`;m.className='msg ok'}
- m.textContent=txt;resetForm();render();
+ m.textContent=txt+tankTxt;resetForm();render();
 };
+function delT(ts){if(!confirm('¿Borrar calle/niveles del '+fmtD(ts)+'?'))return;D.tank=D.tank.filter(x=>x.ts!==ts);save();render()}
+// llenado externo
+function fxTot(){const l=($('fx-c').checked?D.cfg.capC:0)+($('fx-t').checked?D.cfg.capT:0)+(num($('fx-l').value)||0);$('fx-tot').textContent='+'+L(l)+' L';$('o-c').classList.toggle('on',$('fx-c').checked);$('o-t').classList.toggle('on',$('fx-t').checked);return l}
+function openFill(){$('fx-ts').value=toLocal(new Date());$('fx-c').checked=true;$('fx-t').checked=true;$('fx-l').value='';$('fx-cost').value='';$('fx-n').value='';$('o-c-s').textContent='hasta '+L(D.cfg.capC)+' L';$('o-t-s').textContent='hasta '+L(D.cfg.capT)+' L';$('fx-msg').classList.add('hide');fxTot();$('sheet').classList.remove('hide')}
+$('b-fill').onclick=openFill;$('b-fill2').onclick=openFill;
+$('fx-close').onclick=()=>$('sheet').classList.add('hide');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('hide')};
+for(const id of ['fx-c','fx-t','fx-l'])$(id).addEventListener('input',fxTot);
+$('fx-save').onclick=()=>{
+ const ts=$('fx-ts').value,c=$('fx-c').checked,t=$('fx-t').checked,l=num($('fx-l').value)||0,tot=fxTot();
+ if(!ts||tot<=0){$('fx-msg').textContent='Pon la fecha y qué se llenó.';$('fx-msg').classList.remove('hide');return}
+ D.fills.push({ts,c,t,l:(c&&t)?0:(c?D.cfg.capC:0)+(t?D.cfg.capT:0)+l,full:c&&t,cost:num($('fx-cost').value)||0,nota:$('fx-n').value.trim()});
+ D.fills.sort((a,b)=>parseTs(a.ts)-parseTs(b.ts));save();$('sheet').classList.add('hide');render();
+};
+function delF(ts){if(!confirm('¿Borrar el llenado del '+fmtD(ts)+'?'))return;D.fills=D.fills.filter(x=>x.ts!==ts);save();render()}
 $('b-ns').onclick=()=>{const v=$('f-ns').value;if(!v)return;if(!D.noService.includes(v))D.noService.push(v);D.noService.sort();save();$('f-ns').value='';render()};
 function delNS(k){D.noService=D.noService.filter(x=>x!==k);save();render()}
 function delR(ts){if(!confirm('¿Borrar la lectura del '+fmtD(ts)+'?'))return;D.readings=D.readings.filter(x=>x.ts!==ts);save();render()}
@@ -225,7 +410,10 @@ function renderReg(){
   out.push(`<div class="it"><div><b>${fmtD(x.ts)}</b><div class="small">${esc(x.nota)||'&nbsp;'}</div></div><div class="r"><div class="c2">${a}</div><div class="small">${x.p2.toFixed(2)}</div></div><div class="r"><div class="c3">${b}</div><div class="small">${x.p3.toFixed(2)}</div></div><button class="x" aria-label="Borrar lectura del ${fmtD(x.ts)}" onclick="delR('${x.ts}')">×</button></div>`);
  }
  $('lst').innerHTML=out.join('')||'<div class="small">Aún no hay lecturas. Si ya tienes tu Excel, ve a Exportar › Importar.</div>';
- $('nslist').innerHTML=D.noService.map(k=>`<span class="chip">${fmtDay(k)}/${k.slice(0,4)}<button class="x" style="min-height:28px" aria-label="Quitar ${k}" onclick="delNS('${k}')">×</button></span>`).join('');
+ const T=[...D.tank].sort((a,b)=>parseTs(b.ts)-parseTs(a.ts)).slice(0,10);
+ $('lst2').innerHTML=T.map((x,i)=>{const p=[...D.tank].filter(y=>parseTs(y.ts)<parseTs(x.ts)&&fin(y.calle)).pop();const e=fin(x.calle)&&p?`+${L(Math.abs(x.calle-p.calle)*1000)} L`:fin(x.calle)?'inicio':'—';
+  return `<div class="it"><div><b>${fmtD(x.ts)}</b><div class="small">${fin(x.calle)?'calle '+x.calle.toFixed(3):'&nbsp;'}</div></div><div class="r"><div style="color:var(--g);font-weight:700">${e}</div><div class="small">entrada</div></div><div class="r"><div style="font-weight:700">${x.lc!=null?x.lc+'% · '+x.lt+'%':'—'}</div><div class="small">${x.lc!=null?L(stor(x.lc,x.lt))+' L':''}</div></div><button class="x" aria-label="Borrar" onclick="delT('${x.ts}')">×</button></div>`}).join('')||'<div class="small">Aún no hay. Registra la calle y los niveles a las 6:10 y 8:20.</div>';
+ $('nslist').innerHTML=D.noService.map(k=>`<span class="chip">${fmtDay(k)}<button class="x" style="min-height:28px" aria-label="Quitar ${k}" onclick="delNS('${k}')">×</button></span>`).join('');
 }
 
 // ---------- gráficos ----------
@@ -236,34 +424,38 @@ function groupKey(d){
  if(gmode==='w'){const x=new Date(d);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return dayKey(x)}
  return dayKey(d);
 }
-function groupLabel(k){if(gmode==='m'){const [y,m]=k.split('-');return `${m}/${y.slice(2)}`}if(gmode==='w')return 'sem '+fmtDay(k);return fmtDay(k)}
+function groupLabel(k){if(gmode==='m'){const [y,m]=k.split('-');return `${m}/${y.slice(2)}`}if(gmode==='w'){const [y,m,d]=k.split('-');return `sem ${d}/${m}`}return fmtDay(k)}
 function renderGra(){
  const s=stats();
- const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L/pers.${w?' · trabajan fuera':''}`:'Pon las personas en Exportar';
+ const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L/pers.`:'Pon las personas en Exportar';
  const tile=(lb,v,cl,sub)=>`<div class="tile"><div class="small"><b>${lb}</b></div><div class="n" style="color:${cl}">${v}</div><div class="small">L/día · ${sub}</div></div>`;
- $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Ambos',isFinite(s.a2+s.a3)?L(s.a2+s.a3):'—','var(--t)','toda la casa')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
+ const TR=triplex(),TRD=triByDay(TR),td=TR.day,nt=D.cfg.ntri;
+ $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Tríplex',td!=null?'≈'+L(td):'—','var(--pu)',td!=null?`${nt>0?L(td/nt)+' L/pers. · ':''}estimado`:'registra niveles')+tile('Casa',isFinite(s.a2+s.a3)?L(s.a2+s.a3+(td||0)):'—','var(--t)',td!=null?'todo':'solo 2do+3ro')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
  $('glbl').textContent={d:'día',w:'semana',m:'mes'}[gmode];
  const g=new Map();
- for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
- if(gmode==='d')for(const k of D.noService)if(!g.has(k)){const s0=sorted();if(s0.length&&k>=dayKey(parseTs(s0[0].ts))&&k<=dayKey(parseTs(s0[s0.length-1].ts)))g.set(k,{l2:0,l3:0})}
- const keys=[...g.keys()].sort(),WG=gmode==='d'?washGuess():{};
+ for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0,tr:null};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
+ for(const [dk,l] of TRD){const k=groupKey(parseTs(dk+'T12:00'));const v=g.get(k)||{l2:0,l3:0,tr:null};v.tr=(v.tr||0)+l;g.set(k,v)}
+ if(gmode==='d')for(const k of D.noService)if(!g.has(k)){const s0=sorted();if(s0.length&&k>=dayKey(parseTs(s0[0].ts))&&k<=dayKey(parseTs(s0[s0.length-1].ts)))g.set(k,{l2:0,l3:0,tr:null})}
+ const keys=[...g.keys()].sort().reverse(),WG=gmode==='d'?washGuess():{};
  if(!keys.length){$('chart').innerHTML='<div class="small">Sin datos aún.</div>';$('gtab').innerHTML='';return renderHor()}
- const mx=Math.max(1,...keys.map(k=>Math.max(g.get(k).l2,g.get(k).l3)));
- const bw=22,ig=4,gw=bw*2+ig,gap=22,Hh=130,top0=44,W=Math.max(320,keys.length*(gw+gap)+gap);
- let sv=`<svg width="${W}" height="${top0+Hh+40}" role="img" aria-label="Litros por ${$('glbl').textContent} y piso"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern></defs>`;
+ const mx=Math.max(1,...keys.map(k=>Math.max(g.get(k).l2,g.get(k).l3,g.get(k).tr||0)));
+ const bw=18,ig=3,gw=bw*3+ig*2,gap=18,Hh=130,top0=44,W=Math.max(320,keys.length*(gw+gap)+gap),today=dayKey(new Date());
+ let sv=`<svg width="${W}" height="${top0+Hh+58}" role="img" aria-label="Litros por ${$('glbl').textContent} y piso, el más reciente primero"><defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#F5F7F9"/><rect width="4" height="8" fill="#E2E8EE"/></pattern><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#B9A9E6"/><rect width="3" height="6" fill="#6B4FBB"/></pattern></defs>`;
  keys.forEach((k,i)=>{
   const v=g.get(k),x=gap+i*(gw+gap),cx=x+gw/2,ns=gmode==='d'&&D.noService.includes(k)&&!v.l2&&!v.l3;
-  const tot=ns?'—':L(v.l2+v.l3)+' L',tw=Math.max(34,tot.length*7+12);
+  const tot=ns?'—':L(v.l2+v.l3+(v.tr||0))+' L',tw=Math.max(34,tot.length*7+12);
   sv+=`<rect x="${cx-tw/2}" y="2" width="${tw}" height="18" rx="9" fill="#E3F2EE"/><text x="${cx}" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#0F6E5C">${tot}</text>`;
   if(ns)sv+=`<rect x="${x}" y="${top0}" width="${gw}" height="${Hh}" rx="5" fill="url(#hz)"/><text x="${cx}" y="${top0+Hh-6}" text-anchor="middle" font-size="10" font-weight="700" fill="#13202D">sin agua</text>`;
-  else for(const [val,xx,col] of [[v.l2,x,'#1D63C9'],[v.l3,x+bw+ig,'#C9661C']]){const h=Math.max(2,Math.max(0,val)/mx*Hh);sv+=`<rect x="${xx}" y="${top0+Hh-h}" width="${bw}" height="${h}" rx="3" fill="${col}"/><text x="${xx+bw/2}" y="${top0+Hh-h-4}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${L(val)}</text>`}
-  sv+=`<text x="${cx}" y="${top0+Hh+16}" text-anchor="middle" font-size="11" fill="#5A6878">${groupLabel(k)}</text>${WG[k]&&WG[k].some(w=>w.n>0)?`<text x="${cx}" y="${top0+Hh+30}" text-anchor="middle" font-size="10" font-weight="700" fill="#174F9F">lavado?</text>`:''}`;
+  else for(const [val,xx,col,fill] of [[v.l2,x,'#1D63C9','#1D63C9'],[v.l3,x+bw+ig,'#C9661C','#C9661C'],[v.tr,x+2*(bw+ig),'#6B4FBB','url(#hp)']]){if(val==null)continue;const h=Math.max(2,Math.max(0,val)/mx*Hh);sv+=`<rect x="${xx}" y="${top0+Hh-h}" width="${bw}" height="${h}" rx="3" fill="${fill}"/><text x="${xx+bw/2}" y="${top0+Hh-h-4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}">${L(val)}</text>`}
+  const isT=gmode==='d'&&k===today;
+  sv+=`<text x="${cx}" y="${top0+Hh+16}" text-anchor="middle" font-size="11" font-weight="${isT?800:500}" fill="${isT?'#13202D':'#5A6878'}">${groupLabel(k)}${isT?' · hoy':''}</text>`;
+  (WG[k]||[]).filter(w=>w.n>0).forEach((w,j)=>{sv+=`<text x="${cx}" y="${top0+Hh+31+j*13}" text-anchor="middle" font-size="10" font-weight="700" fill="${w.f==='2do'?'#1D63C9':'#C9661C'}">lavado ${w.f==='2do'?'2do':'3ro'}?</text>`});
  });
  $('chart').innerHTML=sv+'</svg>';
- let T2=0,T3=0;const rows=[...keys].reverse().map(k=>{const v=g.get(k),ns=gmode==='d'&&D.noService.includes(k)&&!v.l2&&!v.l3;T2+=v.l2;T3+=v.l3;
-  return `<div class="tr"><span><b>${groupLabel(k)}</b></span><span class="c2">${ns?'—':L(v.l2)}</span><span class="c3">${ns?'—':L(v.l3)}</span><span class="ct">${ns?'sin agua':L(v.l2+v.l3)}</span></div>`}).join('');
+ let T2=0,T3=0,T4=0;const rows=keys.map(k=>{const v=g.get(k),ns=gmode==='d'&&D.noService.includes(k)&&!v.l2&&!v.l3;T2+=v.l2;T3+=v.l3;T4+=v.tr||0;
+  return `<div class="tr"><span><b>${groupLabel(k)}</b></span><span class="c2">${ns?'—':L(v.l2)}</span><span class="c3">${ns?'—':L(v.l3)}</span><span style="color:var(--pu);font-weight:700">${v.tr!=null?'≈'+L(v.tr):'—'}</span><span class="ct">${ns?'sin agua':L(v.l2+v.l3+(v.tr||0))}</span></div>`}).join('');
  const TT=T2+T3,p2=TT>0?Math.round(T2/TT*100):0;
- $('gtab').innerHTML=`<div class="tr th"><span>${{d:'Día',w:'Semana',m:'Mes'}[gmode]}</span><span>2do (L)</span><span>3ro (L)</span><span>Ambos (L)</span></div>${rows}<div class="tr tt"><span>Total</span><span class="c2">${L(T2)}</span><span class="c3">${L(T3)}</span><span class="ct">${L(TT)}</span></div>`+(TT>0?`<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px"><div style="width:${p2}%;background:var(--b)"></div><div style="flex:1;background:var(--o)"></div></div><div class="sp small" style="margin-top:4px"><span><b class="c2">2do ${p2}%</b> del consumo</span><span><b class="c3">3ro ${100-p2}%</b></span></div>`:'');
+ $('gtab').innerHTML=`<div class="tr th"><span>${{d:'Día',w:'Semana',m:'Mes'}[gmode]}</span><span>2do</span><span>3ro</span><span>Tríplex</span><span>Casa</span></div>${rows}<div class="tr tt"><span>Total</span><span class="c2">${L(T2)}</span><span class="c3">${L(T3)}</span><span style="color:var(--pu)">${T4?'≈'+L(T4):'—'}</span><span class="ct">${L(TT+T4)}</span></div>`+(TT>0?`<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px"><div style="width:${p2}%;background:var(--b)"></div><div style="flex:1;background:var(--o)"></div></div><div class="sp small" style="margin-top:4px"><span><b class="c2">2do ${p2}%</b> del consumo</span><span><b class="c3">3ro ${100-p2}%</b></span></div>`:'');
  renderHor();
 }
 function renderHor(){
@@ -320,6 +512,8 @@ function renderAle(){
   const q2=s.a2/D.people.p2,q3=s.a3/D.people.p3,hi=q2>=q3?['2do',q2,'3er',q3]:['3er',q3,'2do',q2];
   if(hi[3]>0&&hi[1]/hi[3]>=2){const wo=(hi[2]==='3er'?D.workOut.p3:D.workOut.p2);out.push(card('in','Comparación',`El ${hi[0]} piso gasta ${(hi[1]/hi[3]).toFixed(1)} veces más por persona`,`${L(hi[1])} L frente a ${L(hi[3])} L por persona al día.${wo?` En el ${hi[2]} piso todos trabajan fuera, así que es normal que gasten menos en casa.`:''}`))}
  }
+ const RS=reserve();
+ if(RS&&RS.out&&RS.out-new Date()<30*H)out.unshift(card(RS.out<new Date()?'er':'wa','Reserva',RS.out<new Date()?'Probablemente ya no hay agua':`El agua se acabaría ${fmtT(RS.out)}`,`Quedan unos ${L(RS.useful)} L útiles. Evita lavar ropa y llena baldes. Mira la pestaña Reserva.`));
  const W=washGuess();
  for(const k of Object.keys(W).sort().reverse().slice(0,7))for(const w of W[k]){
   if(w.n>0)out.push(card('in','Posible lavado de ropa',`${fmtDay(k)} · ${w.f} piso: parece ${w.n===1?'1 lavada':'2 lavadas'}`,`Ese día gastó unos ${L(w.extra)} L más de lo normal (${L(w.base)} L/día). Una lavadora de tapa arriba usa 120 a 150 L por lavada. Es un estimado, no algo seguro.`));
@@ -383,7 +577,7 @@ $('f-imp').onchange=async ev=>{
  const f=ev.target.files[0];ev.target.value='';if(!f)return;
  try{
   let add=[];
-  if(f.name.toLowerCase().endsWith('.json')){const j=JSON.parse(await f.text());if(!Array.isArray(j.readings))throw Error('no es un respaldo de Gota');if(!confirm('¿Reemplazar todos los datos por los del respaldo?'))return;D=j;D.workOut=D.workOut||{p2:false,p3:false};save();render();msg(`Respaldo cargado: ${D.readings.length} lecturas.`);return}
+  if(f.name.toLowerCase().endsWith('.json')){const j=JSON.parse(await f.text());if(!Array.isArray(j.readings))throw Error('no es un respaldo de Gota');if(!confirm('¿Reemplazar todos los datos por los del respaldo?'))return;D=j;fixD();save();render();msg(`Respaldo cargado: ${D.readings.length} lecturas.`);return}
   if(f.name.toLowerCase().endsWith('.csv')){
    for(const line of (await f.text()).replace(/^\ufeff/,'').split(/\r?\n/).slice(1)){const c=line.split(/[;,\t]/);if(c.length<4)continue;const [d,m,y]=c[0].split('/').map(Number);const [h,mi]=(c[1]||'0:0').split(':').map(Number);if(!y)continue;add.push({ts:`${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(mi)}`,p2:num(c[2]),p3:num(c[3]),nota:(c[6]||'').replace(/^"|"$/g,'')})}
   }else{
@@ -407,7 +601,43 @@ $('f-imp').onchange=async ev=>{
 for(const [id,k] of [['f-n2','p2'],['f-n3','p3']]){$(id).value=D.people[k];$(id).onchange=()=>{D.people[k]=Math.max(0,parseInt($(id).value)||0);save();render()}}
 for(const [id,k] of [['f-w2','p2'],['f-w3','p3']]){$(id).checked=!!D.workOut[k];$(id).onchange=()=>{D.workOut[k]=$(id).checked;save();render()}}
 
-function render(){renderReg();renderGra();renderAle()}
+function renderRes(){
+ const R=reserve();
+ if(!R){$('r-when').textContent='';$('r-now').innerHTML='<div class="small">Registra los niveles de la cisterna y el tanque (en Registrar) o un llenado externo al 100%. Desde ahí la app calcula cuánta agua queda.</div>';['r-end','r-bal','r-cur'].forEach(i=>$(i).innerHTML='<div class="small">Falta un nivel registrado.</div>')}
+ else{
+  const now=new Date(),c=D.cfg,est=now-R.a.t>20*6e4;
+  $('r-when').textContent=(est?'estimado ahora · ':'')+'desde '+fmtT(R.a.t);
+  // reparto: el tanque se vacía primero, la bomba lo rellena desde la cisterna
+  let lc=R.a.lc,lt=R.a.lt;if(est){const d=R.a.S-R.Snow;let Sc=c.capC*lc/100,St=c.capT*lt/100;if(d>0){const fromT=Math.min(St,d);St-=fromT;Sc=Math.max(R.dead,Sc-(d-fromT))}else{Sc=Math.min(c.capC,Sc-d)}lc=Sc/c.capC*100;lt=St/c.capT*100}
+  const bar=(lb,p,cap,dead)=>`<div style="display:flex;flex-direction:column;gap:5px"><div class="sp" style="font-size:13px"><b>${lb}</b><span><b>${L(cap*p/100)} L</b> <span class="small">· ${Math.round(p)}% de ${L(cap)}</span></span></div><div class="tb"><i style="width:${Math.max(0,Math.min(100,p))}%"></i>${dead?`<s style="left:${dead}%"></s>`:''}</div></div>`;
+  $('r-now').innerHTML=`<div style="display:flex;align-items:baseline;gap:8px"><span class="big2" style="color:var(--b)">${L(R.useful)} L</span><span class="small">útiles · ${L(R.Snow)} L en total</span></div>${bar('Cisterna',lc,c.capC,c.cut)}${bar('Tanque elevado',lt,c.capT)}<div class="small"><b style="color:var(--er)">┆</b> Bajo el ${c.cut}% la boya corta la bomba: esos <b>${L(R.dead)} L</b> no suben.</div>`;
+  const nextW=(()=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());for(let i=0;i<10;i++,d.setDate(d.getDate()+1)){const w=new Date(d.getTime()+hm(c.win0)*6e4);if(w>now&&!D.noService.includes(dayKey(d)))return w}return null})();
+  let end;
+  if(!R.out)end=`<div style="font-size:26px;font-weight:800;color:var(--g)">Alcanza</div><div class="small">Con la entrada diaria de la calle no se acaba en los próximos días.</div>`;
+  else{const gone=R.out<now,hrs=(R.out-now)/H,dry=R.back?(R.back-R.out)/H:null;
+   const when=gone?'Ya se habría acabado':(dayKey(R.out)===dayKey(now)?'Hoy':dayKey(R.out)===dayKey(new Date(now.getTime()+24*H))?'Mañana':WD[R.out.getDay()]+' '+pad(R.out.getDate())+'/'+pad(R.out.getMonth()+1))+' ~'+(()=>{const m=Math.round((R.out.getHours()*60+R.out.getMinutes())/30)*30;return pad(Math.floor(m/60)%24)+':'+pad(m%60)})();
+   end=`<div class="sp"><div><div style="font-size:28px;font-weight:800;color:var(--er);line-height:1.1">${when}</div><div class="small">${gone?'según el ritmo calculado':`en unas ${Math.round(hrs)} h · rango ±2 h`}</div></div><div class="r"><div class="small">Vuelve el agua</div><b>${nextW?fmtT(nextW):'—'}</b></div></div>`+(dry&&dry>0.5?`<div class="msg er">Quedarían <b>~${Math.round(dry)} h sin agua</b>. Evita lavar ropa y llena baldes.</div>`:'');}
+  const days=R.bal<0?R.useful/(-R.bal):null;
+  $('r-end').innerHTML=end+`<div class="small">Ritmo: <b>${L(R.day)} L/día</b> en la casa (${L(R.day/24)} L/h)${R.tr.day==null?'; el tríplex se supone '+L(c.ntri*75)+' L/día hasta tener niveles':''}.${days!=null?` Reserva para unos <b>${days.toFixed(1)} días</b>.`:''}</div>`;
+  const row=(l,v,col,b,sub)=>`<div class="br"><span>${l}${sub?` <span class="small">${sub}</span>`:''}</span><b style="color:${col};font-size:${b?15:13}px">${v}</b></div>`;
+  $('r-bal').innerHTML=row('Entra de la calle','+'+L(R.iw.v)+' L','var(--g)',0,R.iw.real?'medidor general':'valor de Ajustes')+row('2do piso','−'+L(R.q.r2*24)+' L','var(--b)')+row('3er piso','−'+L(R.q.r3*24)+' L','var(--o)')+row('Tríplex','≈ −'+L(R.triH*24)+' L','var(--pu)',0,R.tr.day==null?'supuesto':'estimado')+row('Balance',(R.bal>=0?'+':'−')+L(Math.abs(R.bal))+' L/día',R.bal>=0?'var(--g)':'var(--er)',1)+`<div class="small" style="margin-top:6px">${R.bal<0?`La reserva baja unos ${L(-R.bal)} L cada día aunque llegue agua de la calle.${days!=null&&days<2?' Conviene pedir un camión pronto.':''}`:'La entrada de la calle cubre el consumo.'}</div>`;
+  // curva
+  const pts=anchors().map(a=>[a.t,a.S,a.src]).filter(p=>p[0]<=now);pts.push([now,R.Snow,'now']);
+  const proj=R.curve.filter(p=>p[0]>now&&(!R.out||p[0]<=R.out));if(R.out&&R.out>now)proj.push([R.out,R.dead]);
+  const all=[...pts,...proj];const t0=Math.min(...all.map(p=>+p[0])),t1=Math.max(...all.map(p=>+p[0]),t0+H);
+  const Wc=330,Hc=130,X=t=>14+(t-t0)/(t1-t0)*(Wc-28),Y=v=>10+(1-v/R.cap)*(Hc-34);
+  let sv=`<svg viewBox="0 0 ${Wc} ${Hc}" width="100%" role="img" aria-label="Reserva en el tiempo"><line x1="14" x2="${Wc-14}" y1="${Y(R.dead)}" y2="${Y(R.dead)}" stroke="#A4161A" stroke-dasharray="4 3"/><text x="${Wc-14}" y="${Y(R.dead)-4}" text-anchor="end" font-size="9" fill="#A4161A">no bombeable</text>`;
+  sv+=`<polyline points="${pts.map(p=>X(+p[0]).toFixed(0)+','+Y(p[1]).toFixed(0)).join(' ')}" fill="none" stroke="#1D63C9" stroke-width="2.5"/>`;
+  if(proj.length)sv+=`<polyline points="${[[now,R.Snow],...proj].map(p=>X(+p[0]).toFixed(0)+','+Y(p[1]).toFixed(0)).join(' ')}" fill="none" stroke="#1D63C9" stroke-width="2" stroke-dasharray="5 4"/>`;
+  for(const p of pts)sv+=`<circle cx="${X(+p[0])}" cy="${Y(p[1])}" r="3.5" fill="${p[2]==='fill'?'#0F6E5C':'#1D63C9'}"/>`+(p[2]==='fill'?`<text x="${X(+p[0])+6}" y="${Y(p[1])+12}" font-size="9.5" font-weight="700" fill="#0F6E5C">▲ llenado</text>`:'');
+  const days0=new Date(t0);days0.setHours(0,0,0,0);const span=(t1-t0)/864e5,stepD=Math.max(1,Math.ceil(span/7));
+  for(let d=new Date(days0);d<=t1;d.setDate(d.getDate()+stepD))if(d>=t0-1)sv+=`<text x="${X(+d)}" y="${Hc-6}" text-anchor="middle" font-size="9.5" fill="#5A6878">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`;
+  $('r-cur').innerHTML=sv+`</svg><div class="small">Línea llena: niveles registrados. Punteada: proyección al ritmo actual.</div>`;
+ }
+ $('r-fills').innerHTML=[...D.fills].reverse().map(f=>`<div class="it" style="grid-template-columns:1.4fr 1.3fr 30px"><div><b>${fmtD(f.ts)}</b><div class="small">${esc(f.nota)||'&nbsp;'}</div></div><div class="r"><div style="color:var(--g);font-weight:700">${f.c&&f.t?'Todo al 100%':'+'+L(f.l)+' L'}</div><div class="small">${f.cost?'S/ '+f.cost.toFixed(2):''}</div></div><button class="x" aria-label="Borrar llenado" onclick="delF('${f.ts}')">×</button></div>`).join('')||'<div class="small">Sin llenados registrados.</div>';
+}
+for(const k of ['capC','capT','cut','ntri','inflow','win0','win1']){const el=$('c-'+k);el.value=D.cfg[k];el.onchange=()=>{const t=k.startsWith('win');const v=t?el.value:Math.max(0,num(el.value));if(t?!/^\d\d:\d\d$/.test(v):!isFinite(v)){el.value=D.cfg[k];return}D.cfg[k]=v;save();lvRender();render()}}
+function render(){renderReg();renderGra();renderAle();renderRes()}
 resetForm();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
