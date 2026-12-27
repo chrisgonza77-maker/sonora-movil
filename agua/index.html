@@ -92,8 +92,8 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
    <div class="p2"><label>2do piso (m³)<input class="big" id="f-p2" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
    <div class="p3"><label>3er piso (m³)<input class="big" id="f-p3" inputmode="decimal" placeholder="000.00" autocomplete="off"></label></div>
   </div>
-  <div class="p1"><label>Medidor de la calle (m³) · opcional<input class="big" id="f-ca" inputmode="decimal" placeholder="534.745" autocomplete="off"></label></div>
-  <div class="small">Va al revés: la app usa la diferencia sin signo como agua que entró.</div>
+  <div class="p1 hide"><label>Medidor de la calle (m³) · opcional<input class="big" id="f-ca" inputmode="decimal" placeholder="534.745" autocomplete="off"></label></div>
+  <div class="small hide">Va al revés: la app usa la diferencia sin signo como agua que entró.</div>
   <div style="border-top:1px solid var(--ln);padding-top:10px;display:flex;flex-direction:column;gap:10px">
    <div><b style="font-size:13px">Niveles</b> <span class="small">· opcional, ideal 6:10 y 8:20</span></div>
    <div id="lv-c"></div><div id="lv-t"></div>
@@ -110,11 +110,12 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <div id="nslist"></div>
  </div>
  <div class="card list"><div class="sp"><h2>Últimos registros</h2><span class="small">litros · lectura</span></div><div id="lst"></div></div>
- <div class="card list"><div class="sp"><h2>Calle y niveles</h2><span class="small">entrada · cisterna · tanque</span></div><div id="lst2"></div></div>
+ <div class="card list"><div class="sp"><h2>Niveles</h2><span class="small">cisterna · tanque</span></div><div id="lst2"></div></div>
 </section>
 
 <!-- GRAFICOS -->
 <section id="v-gra" class="view hide">
+ <button class="card" id="g-res" style="text-align:left;border:1px solid var(--ln);font:inherit;color:inherit;cursor:pointer"></button>
  <div class="tiles" id="tiles"></div>
  <div class="card">
   <div class="sp"><h2>Litros por <span id="glbl">día</span> y piso</h2><span class="small"><b class="c2">■</b> 2do <b class="c3">■</b> 3ro <b style="color:var(--pu)">▨</b> tríplex</span></div>
@@ -122,7 +123,7 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
   <div class="chart" id="chart"></div>
   <div id="gtab"></div>
   <div class="seg" id="seg"><button data-g="d" class="on">Día</button><button data-g="w">Semana</button><button data-g="m">Mes</button></div>
-  <div class="small">Cada día suma lo registrado hasta su última lectura. Gris rayado = sin servicio. Morado rayado = tríplex estimado (sale de la calle y los niveles). “lavado?” es un estimado; su color indica el piso: <b class="c2">azul 2do</b>, <b class="c3">naranja 3ro</b>.</div>
+  <div class="small">Cada día suma lo registrado hasta su última lectura. Gris rayado = sin servicio. Morado rayado = tríplex (litros por persona que pusiste en Exportar). “lavado?” es un estimado; su color indica el piso: <b class="c2">azul 2do</b>, <b class="c3">naranja 3ro</b>.</div>
  </div>
  <div class="card"><h2>¿A qué hora se consume más?</h2><div id="hor"></div></div>
 </section>
@@ -148,19 +149,20 @@ table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-top:1px so
  <div id="expmsg" class="msg hide"></div>
  <div class="card">
   <h2>Personas por piso</h2>
-  <div class="row"><label>2do piso<input id="f-n2" inputmode="numeric"></label><label>3er piso<input id="f-n3" inputmode="numeric"></label></div>
+  <div class="row"><label>2do piso<input id="f-n2" inputmode="numeric"></label><label>3er piso<input id="f-n3" inputmode="numeric"></label><label>Tríplex<input id="c-ntri" inputmode="numeric"></label></div>
+  <label>Tríplex: litros por persona al día (sin medidor, se pone a mano)<input id="c-triPP" inputmode="numeric" placeholder="Ej.: 80"></label>
+  <div class="small" id="tri-hint">Con esto la app suma el consumo del tríplex al de la casa y calcula la reserva.</div>
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w3" style="width:20px;height:20px"> En el 3er piso todos trabajan fuera</label>
   <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f-w2" style="width:20px;height:20px"> En el 2do piso todos trabajan fuera</label>
  </div>
  <div class="card">
   <h2>Tanques y servicio</h2>
   <div class="row"><label>Cisterna (L)<input id="c-capC" inputmode="numeric"></label><label>Tanque elevado (L)<input id="c-capT" inputmode="numeric"></label></div>
-  <div class="row"><label>Corte de bomba (%)<input id="c-cut" inputmode="numeric"></label><label>Personas tríplex<input id="c-ntri" inputmode="numeric"></label></div>
+  <div class="row"><label>Corte de bomba (%)<input id="c-cut" inputmode="numeric"></label><label>Entrada de la calle por día (L)<input id="c-inflow" inputmode="numeric"></label></div>
   <div class="row"><label>Llega el agua<input type="time" id="c-win0"></label><label>Se corta<input type="time" id="c-win1"></label></div>
-  <label>Entrada de la calle por día (L) · se usa si no hay lecturas de la calle<input id="c-inflow" inputmode="numeric"></label>
  </div>
  <div class="card"><h2>Copia automática a Google Sheet</h2><div class="small">Próximo paso: se activa una vez con un script de Google. Por ahora usa “Descargar Excel”.</div></div>
- <div class="small" style="text-align:center">Gota v1.4 · tus datos se guardan solo en este celular</div>
+ <div class="small" style="text-align:center">Gota v1.5 · tus datos se guardan solo en este celular</div>
 </section>
 </main>
 
@@ -197,7 +199,7 @@ let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!Array.isArray(D.readings))D=JSON.parse(JSON.stringify(SEED));
 D.workOut=D.workOut||{p2:false,p3:false};
-const CFG0={capC:2000,capT:1000,cut:8,win0:'06:15',win1:'08:15',inflow:900,ntri:4};
+const CFG0={capC:2000,capT:1000,cut:8,win0:'06:15',win1:'08:15',inflow:900,ntri:4,triPP:80};
 function fixD(){D.workOut=D.workOut||{p2:false,p3:false};D.tank=Array.isArray(D.tank)?D.tank:[];D.fills=Array.isArray(D.fills)?D.fills:[];D.cfg=Object.assign({},CFG0,D.cfg||{})}
 fixD();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('No se pudo guardar en el celular: '+e.message)}};
@@ -302,11 +304,15 @@ function triplex(){
   iv.push({a,b,h,tri,est,inL,met});
  }
  let T=0,Hh=0;for(const x of iv){T+=x.tri;Hh+=x.h}
- return {iv,day:Hh>=6?Math.max(0,T/Hh*24):null,est:iv.some(x=>x.est)||!iv.length};
+ const bal=Hh>=6?Math.max(0,T/Hh*24):null,man=D.cfg.triPP>0&&D.cfg.ntri>0?D.cfg.triPP*D.cfg.ntri:null;
+ return {iv,bal,man:man!=null,day:man!=null?man:bal,est:iv.some(x=>x.est)||!iv.length};
 }
 // tríplex por día (reparte cada intervalo por horas)
 function triByDay(tr){
  const m=new Map();
+ if(tr.man){const r=sorted();if(!r.length)return m;const d=new Date(parseTs(r[0].ts));d.setHours(0,0,0,0);d.setDate(d.getDate()+1);const now=new Date(),tk=dayKey(now);
+  for(;d<=now;d.setDate(d.getDate()+1)){const k=dayKey(d);if(D.noService.includes(k))continue;m.set(k,k===tk?tr.day*(now.getHours()+now.getMinutes()/60)/24:tr.day)}
+  return m}
  for(const x of tr.iv){const st=Math.max(1,Math.round(x.h*4));for(let i=0;i<st;i++){const k=dayKey(new Date(x.a.t.getTime()+(i+.5)*x.h*H/st));m.set(k,(m.get(k)||0)+Math.max(0,x.tri)/st)}}
  return m;
 }
@@ -387,7 +393,7 @@ function delT(ts){if(!confirm('¿Borrar calle/niveles del '+fmtD(ts)+'?'))return
 // llenado externo
 function fxTot(){const l=($('fx-c').checked?D.cfg.capC:0)+($('fx-t').checked?D.cfg.capT:0)+(num($('fx-l').value)||0);$('fx-tot').textContent='+'+L(l)+' L';$('o-c').classList.toggle('on',$('fx-c').checked);$('o-t').classList.toggle('on',$('fx-t').checked);return l}
 function openFill(){$('fx-ts').value=toLocal(new Date());$('fx-c').checked=true;$('fx-t').checked=true;$('fx-l').value='';$('fx-cost').value='';$('fx-n').value='';$('o-c-s').textContent='hasta '+L(D.cfg.capC)+' L';$('o-t-s').textContent='hasta '+L(D.cfg.capT)+' L';$('fx-msg').classList.add('hide');fxTot();$('sheet').classList.remove('hide')}
-$('b-fill').onclick=openFill;$('b-fill2').onclick=openFill;
+$('b-fill').onclick=openFill;$('g-res').onclick=()=>show('res');$('b-fill2').onclick=openFill;
 $('fx-close').onclick=()=>$('sheet').classList.add('hide');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('hide')};
 for(const id of ['fx-c','fx-t','fx-l'])$(id).addEventListener('input',fxTot);
@@ -412,7 +418,7 @@ function renderReg(){
  $('lst').innerHTML=out.join('')||'<div class="small">Aún no hay lecturas. Si ya tienes tu Excel, ve a Exportar › Importar.</div>';
  const T=[...D.tank].sort((a,b)=>parseTs(b.ts)-parseTs(a.ts)).slice(0,10);
  $('lst2').innerHTML=T.map((x,i)=>{const p=[...D.tank].filter(y=>parseTs(y.ts)<parseTs(x.ts)&&fin(y.calle)).pop();const e=fin(x.calle)&&p?`+${L(Math.abs(x.calle-p.calle)*1000)} L`:fin(x.calle)?'inicio':'—';
-  return `<div class="it"><div><b>${fmtD(x.ts)}</b><div class="small">${fin(x.calle)?'calle '+x.calle.toFixed(3):'&nbsp;'}</div></div><div class="r"><div style="color:var(--g);font-weight:700">${e}</div><div class="small">entrada</div></div><div class="r"><div style="font-weight:700">${x.lc!=null?x.lc+'% · '+x.lt+'%':'—'}</div><div class="small">${x.lc!=null?L(stor(x.lc,x.lt))+' L':''}</div></div><button class="x" aria-label="Borrar" onclick="delT('${x.ts}')">×</button></div>`}).join('')||'<div class="small">Aún no hay. Registra la calle y los niveles a las 6:10 y 8:20.</div>';
+  return `<div class="it"><div><b>${fmtD(x.ts)}</b><div class="small">${fin(x.calle)?'calle '+x.calle.toFixed(3):'&nbsp;'}</div></div><div class="r"><div style="color:var(--g);font-weight:700">${e}</div><div class="small">entrada</div></div><div class="r"><div style="font-weight:700">${x.lc!=null?x.lc+'% · '+x.lt+'%':'—'}</div><div class="small">${x.lc!=null?L(stor(x.lc,x.lt))+' L':''}</div></div><button class="x" aria-label="Borrar" onclick="delT('${x.ts}')">×</button></div>`}).join('')||'<div class="small">Aún no hay. Registra los niveles a las 6:10 y 8:20.</div>';
  $('nslist').innerHTML=D.noService.map(k=>`<span class="chip">${fmtDay(k)}<button class="x" style="min-height:28px" aria-label="Quitar ${k}" onclick="delNS('${k}')">×</button></span>`).join('');
 }
 
@@ -429,8 +435,16 @@ function renderGra(){
  const s=stats();
  const per=(a,n,w)=>n>0&&isFinite(a)?`${L(a/n)} L/pers.`:'Pon las personas en Exportar';
  const tile=(lb,v,cl,sub)=>`<div class="tile"><div class="small"><b>${lb}</b></div><div class="n" style="color:${cl}">${v}</div><div class="small">L/día · ${sub}</div></div>`;
+ {const RS=reserve(),now=new Date();let h;
+  if(!RS)h=`<b>¿Cuándo se acaba el agua?</b><span class="small">Registra un llenado externo al 100% o los niveles para calcularlo.</span>`;
+  else if(!RS.out)h=`<div class="sp"><b>Reserva: alcanza</b><b style="color:var(--b)">${L(RS.useful)} L útiles</b></div><span class="small">Con la entrada de la calle no se acaba en los próximos días. Toca para ver el detalle.</span>`;
+  else{const gone=RS.out<now,m=Math.round((RS.out.getHours()*60+RS.out.getMinutes())/30)*30,hh=pad(Math.floor(m/60)%24)+':'+pad(m%60),dk=dayKey(RS.out);
+   const w=gone?'ya se habría acabado':(dk===dayKey(now)?'hoy':dk===dayKey(new Date(now.getTime()+24*H))?'mañana':WD[RS.out.getDay()]+' '+pad(RS.out.getDate())+'/'+pad(RS.out.getMonth()+1))+' ~'+hh;
+   const f=[...D.fills].filter(x=>parseTs(x.ts)<=now).pop();
+   h=`<div class="sp"><span class="small"><b style="color:var(--ink)">Se acaba el agua</b></span><span class="small">${L(RS.useful)} L útiles</span></div><b style="font-size:24px;color:var(--er)">${w.charAt(0).toUpperCase()+w.slice(1)}</b><span class="small">Ritmo de la casa ${L(RS.day)} L/día${f?` · último camión ${fmtD(f.ts)}`:''}. Toca para ver la reserva.</span>`}
+  $('g-res').innerHTML=h;}
  const TR=triplex(),TRD=triByDay(TR),td=TR.day,nt=D.cfg.ntri;
- $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Tríplex',td!=null?'≈'+L(td):'—','var(--pu)',td!=null?`${nt>0?L(td/nt)+' L/pers. · ':''}estimado`:'registra niveles')+tile('Casa',isFinite(s.a2+s.a3)?L(s.a2+s.a3+(td||0)):'—','var(--t)',td!=null?'todo':'solo 2do+3ro')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
+ $('tiles').innerHTML=s?tile('2do piso',isFinite(s.a2)?L(s.a2):'—','var(--b)',per(s.a2,D.people.p2,D.workOut.p2))+tile('3er piso',isFinite(s.a3)?L(s.a3):'—','var(--o)',per(s.a3,D.people.p3,D.workOut.p3))+tile('Tríplex',td!=null?(TR.man?'':'≈')+L(td):'—','var(--pu)',td!=null?`${nt>0?L(td/nt)+' L/pers. · ':''}${TR.man?'manual':'estimado'}`:'ponlo en Exportar')+tile('Casa',isFinite(s.a2+s.a3)?L(s.a2+s.a3+(td||0)):'—','var(--t)',td!=null?'todo':'solo 2do+3ro')+`<div class="small" style="grid-column:1/-1">Promedio de ${s.days.toFixed(1)} días con servicio${s.ns?` (sin contar ${(s.ns/24).toFixed(1)} día sin agua)`:''}. ${s.span<7?'Con menos de 7 días el promedio todavía es aproximado.':''}</div>`:'<div class="small">Necesitas al menos 2 lecturas.</div>';
  $('glbl').textContent={d:'día',w:'semana',m:'mes'}[gmode];
  const g=new Map();
  for(const p of periods()){const k=groupKey(p.t1);const v=g.get(k)||{l2:0,l3:0,tr:null};v.l2+=p.l2;v.l3+=p.l3;g.set(k,v)}
@@ -577,7 +591,12 @@ $('f-imp').onchange=async ev=>{
  const f=ev.target.files[0];ev.target.value='';if(!f)return;
  try{
   let add=[];
-  if(f.name.toLowerCase().endsWith('.json')){const j=JSON.parse(await f.text());if(!Array.isArray(j.readings))throw Error('no es un respaldo de Gota');if(!confirm('¿Reemplazar todos los datos por los del respaldo?'))return;D=j;fixD();save();render();msg(`Respaldo cargado: ${D.readings.length} lecturas.`);return}
+  if(f.name.toLowerCase().endsWith('.json')){const j=JSON.parse(await f.text());if(!Array.isArray(j.readings))throw Error('no es un respaldo de Gota');if(!confirm('¿Cargar el respaldo? Se combina con lo que ya tienes: no se borra nada, y lo de la misma fecha y hora se reemplaza.'))return;
+   const mg=(a,b)=>{const m=new Map((a||[]).map(x=>[x.ts,x]));for(const x of b||[])m.set(x.ts,x);return [...m.values()].sort((p,q)=>parseTs(p.ts)-parseTs(q.ts))};
+   D.readings=mg(D.readings,j.readings);D.tank=mg(D.tank,j.tank);D.fills=mg(D.fills,j.fills);D.noService=[...new Set([...(D.noService||[]),...(j.noService||[])])].sort();
+   if(j.people)D.people=j.people;if(j.workOut)D.workOut=j.workOut;if(j.cfg)D.cfg=Object.assign({},D.cfg,j.cfg);fixD();save();
+   for(const [id,k] of [['f-n2','p2'],['f-n3','p3']])$(id).value=D.people[k];for(const [id,k] of [['f-w2','p2'],['f-w3','p3']])$(id).checked=!!D.workOut[k];for(const k of Object.keys(CFG0)){const el=$('c-'+k);if(el)el.value=D.cfg[k]}
+   render();msg(`Respaldo cargado: ${D.readings.length} lecturas, ${D.fills.length} llenado(s), ${D.tank.length} nivel(es).`);return}
   if(f.name.toLowerCase().endsWith('.csv')){
    for(const line of (await f.text()).replace(/^\ufeff/,'').split(/\r?\n/).slice(1)){const c=line.split(/[;,\t]/);if(c.length<4)continue;const [d,m,y]=c[0].split('/').map(Number);const [h,mi]=(c[1]||'0:0').split(':').map(Number);if(!y)continue;add.push({ts:`${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(mi)}`,p2:num(c[2]),p3:num(c[3]),nota:(c[6]||'').replace(/^"|"$/g,'')})}
   }else{
@@ -618,9 +637,9 @@ function renderRes(){
    const when=gone?'Ya se habría acabado':(dayKey(R.out)===dayKey(now)?'Hoy':dayKey(R.out)===dayKey(new Date(now.getTime()+24*H))?'Mañana':WD[R.out.getDay()]+' '+pad(R.out.getDate())+'/'+pad(R.out.getMonth()+1))+' ~'+(()=>{const m=Math.round((R.out.getHours()*60+R.out.getMinutes())/30)*30;return pad(Math.floor(m/60)%24)+':'+pad(m%60)})();
    end=`<div class="sp"><div><div style="font-size:28px;font-weight:800;color:var(--er);line-height:1.1">${when}</div><div class="small">${gone?'según el ritmo calculado':`en unas ${Math.round(hrs)} h · rango ±2 h`}</div></div><div class="r"><div class="small">Vuelve el agua</div><b>${nextW?fmtT(nextW):'—'}</b></div></div>`+(dry&&dry>0.5?`<div class="msg er">Quedarían <b>~${Math.round(dry)} h sin agua</b>. Evita lavar ropa y llena baldes.</div>`:'');}
   const days=R.bal<0?R.useful/(-R.bal):null;
-  $('r-end').innerHTML=end+`<div class="small">Ritmo: <b>${L(R.day)} L/día</b> en la casa (${L(R.day/24)} L/h)${R.tr.day==null?'; el tríplex se supone '+L(c.ntri*75)+' L/día hasta tener niveles':''}.${days!=null?` Reserva para unos <b>${days.toFixed(1)} días</b>.`:''}</div>`;
+  $('r-end').innerHTML=end+`<div class="small">Ritmo: <b>${L(R.day)} L/día</b> en la casa (${L(R.day/24)} L/h)${R.tr.day==null?'; el tríplex se supone '+L(c.ntri*75)+' L/día':''}.${R.tr.man&&R.tr.bal!=null?` Según los niveles, el tríplex gastaría ≈${L(R.tr.bal)} L/día.`:''}${days!=null?` Reserva para unos <b>${days.toFixed(1)} días</b>.`:''}</div>`;
   const row=(l,v,col,b,sub)=>`<div class="br"><span>${l}${sub?` <span class="small">${sub}</span>`:''}</span><b style="color:${col};font-size:${b?15:13}px">${v}</b></div>`;
-  $('r-bal').innerHTML=row('Entra de la calle','+'+L(R.iw.v)+' L','var(--g)',0,R.iw.real?'medidor general':'valor de Ajustes')+row('2do piso','−'+L(R.q.r2*24)+' L','var(--b)')+row('3er piso','−'+L(R.q.r3*24)+' L','var(--o)')+row('Tríplex','≈ −'+L(R.triH*24)+' L','var(--pu)',0,R.tr.day==null?'supuesto':'estimado')+row('Balance',(R.bal>=0?'+':'−')+L(Math.abs(R.bal))+' L/día',R.bal>=0?'var(--g)':'var(--er)',1)+`<div class="small" style="margin-top:6px">${R.bal<0?`La reserva baja unos ${L(-R.bal)} L cada día aunque llegue agua de la calle.${days!=null&&days<2?' Conviene pedir un camión pronto.':''}`:'La entrada de la calle cubre el consumo.'}</div>`;
+  $('r-bal').innerHTML=row('Entra de la calle','+'+L(R.iw.v)+' L','var(--g)',0,R.iw.real?'medidor general':'valor de Ajustes')+row('2do piso','−'+L(R.q.r2*24)+' L','var(--b)')+row('3er piso','−'+L(R.q.r3*24)+' L','var(--o)')+row('Tríplex','−'+L(R.triH*24)+' L','var(--pu)',0,R.tr.man?`manual · ${c.ntri} pers. × ${L(c.triPP)} L`:R.tr.day==null?'supuesto':'estimado')+row('Balance',(R.bal>=0?'+':'−')+L(Math.abs(R.bal))+' L/día',R.bal>=0?'var(--g)':'var(--er)',1)+`<div class="small" style="margin-top:6px">${R.bal<0?`La reserva baja unos ${L(-R.bal)} L cada día aunque llegue agua de la calle.${days!=null&&days<2?' Conviene pedir un camión pronto.':''}`:'La entrada de la calle cubre el consumo.'}</div>`;
   // curva
   const pts=anchors().map(a=>[a.t,a.S,a.src]).filter(p=>p[0]<=now);pts.push([now,R.Snow,'now']);
   const proj=R.curve.filter(p=>p[0]>now&&(!R.out||p[0]<=R.out));if(R.out&&R.out>now)proj.push([R.out,R.dead]);
@@ -636,7 +655,7 @@ function renderRes(){
  }
  $('r-fills').innerHTML=[...D.fills].reverse().map(f=>`<div class="it" style="grid-template-columns:1.4fr 1.3fr 30px"><div><b>${fmtD(f.ts)}</b><div class="small">${esc(f.nota)||'&nbsp;'}</div></div><div class="r"><div style="color:var(--g);font-weight:700">${f.c&&f.t?'Todo al 100%':'+'+L(f.l)+' L'}</div><div class="small">${f.cost?'S/ '+f.cost.toFixed(2):''}</div></div><button class="x" aria-label="Borrar llenado" onclick="delF('${f.ts}')">×</button></div>`).join('')||'<div class="small">Sin llenados registrados.</div>';
 }
-for(const k of ['capC','capT','cut','ntri','inflow','win0','win1']){const el=$('c-'+k);el.value=D.cfg[k];el.onchange=()=>{const t=k.startsWith('win');const v=t?el.value:Math.max(0,num(el.value));if(t?!/^\d\d:\d\d$/.test(v):!isFinite(v)){el.value=D.cfg[k];return}D.cfg[k]=v;save();lvRender();render()}}
+for(const k of ['capC','capT','cut','ntri','triPP','inflow','win0','win1']){const el=$('c-'+k);el.value=D.cfg[k];el.onchange=()=>{const t=k.startsWith('win');const v=t?el.value:Math.max(0,num(el.value));if(t?!/^\d\d:\d\d$/.test(v):!isFinite(v)){el.value=D.cfg[k];return}D.cfg[k]=v;save();lvRender();render()}}
 function render(){renderReg();renderGra();renderAle();renderRes()}
 resetForm();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
